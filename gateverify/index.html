@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+
+  <title>GateVerify</title>
+  <meta name="description"
+    content="GateVerify: Formal Verification for Evidence-Based Evaluation-Harness Changes. The measurement and decision layer of an adaptive evaluation pipeline specified in Lean 4: every admission decision is derived from a recorded chain of evidence whose arithmetic, accounting, and conformance are independently re-verified before any change is admitted, with a machine-checked adaptive multiplicity bound.">
+  <meta name="keywords"
+    content="GateVerify, formal verification, Lean 4, machine-checked proofs, adaptive evaluation, evaluation harness, agent harness, admission control, multiplicity bound, alpha-investing, proof kernel, measurement verification, self-improving agents">
+  <meta name="author" content="Taneem Ullah Jan">
+  <link rel="canonical" href="https://taneemishere.github.io/gateverify/">
+
+  <meta property="og:title"
+    content="GateVerify: Formal Verification for Evidence-Based Evaluation-Harness Changes">
+  <meta property="og:description"
+    content="Every admission decision is derived from a recorded chain of evidence, independently re-verified before any change is admitted; the multiplicity accounting is itself machine-checked in Lean 4.">
+  <meta property="og:url" content="https://taneemishere.github.io/gateverify/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://taneemishere.github.io/images/gateverify.png">
+  <meta property="og:image:width" content="2200">
+  <meta property="og:image:height" content="2200">
+  <meta property="og:image:alt"
+    content="GateVerify admission pipeline diagram, evidence records cross a trust boundary into admission control backed by a machine-checked specification">
+  <meta property="og:site_name" content="Taneem Ullah Jan">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@taneemishere">
+  <meta name="twitter:creator" content="@taneemishere">
+  <meta name="twitter:title"
+    content="GateVerify: Formal Verification for Evidence-Based Evaluation-Harness Changes">
+  <meta name="twitter:description"
+    content="Every admission decision is derived from a recorded chain of evidence, independently re-verified before any change is admitted; the multiplicity accounting is itself machine-checked in Lean 4.">
+  <meta name="twitter:image" content="https://taneemishere.github.io/images/gateverify.png">
+  <meta name="twitter:image:alt"
+    content="GateVerify admission pipeline diagram, evidence records cross a trust boundary into admission control backed by a machine-checked specification">
+
+  <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../favicon.png">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "name": "GateVerify: Formal Verification for Evidence-Based Evaluation-Harness Changes",
+      "author": {
+        "@type": "Person",
+        "name": "Taneem Ullah Jan",
+        "url": "https://taneemishere.github.io"
+      },
+      "url": "https://taneemishere.github.io/gateverify/",
+      "description": "A formal verification of the measurement and decision layer of an adaptive evaluation pipeline for harness changes: decision procedures, multiplicity accounting, and session lifecycle specified in Lean 4, with an admission checker that refuses any record the kernel does not accept.",
+      "datePublished": "2026-12-10",
+      "dateModified": "2026-12-10",
+      "keywords": "GateVerify, formal verification, Lean 4, adaptive evaluation, evaluation harness, admission control, multiplicity bound, machine-checked, self-improving agents",
+      "inLanguage": "en"
+    }
+  </script>
+
+  <link rel="stylesheet" href="./stylesheet.css">
+</head>
+
+<body>
+  <div class="page-wrapper">
+
+    <header class="page-header">
+
+      <h1>
+        <span class="accent">GateVerify</span>: Formal Verification for Evidence-Based Evaluation-Harness Changes
+      </h1>
+
+      <br>
+      <p class="author-note">Research and development work conducted</p>
+      <p class="author-note">by</p>
+      <p class="author-name">
+        <a href="https://taneemishere.github.io" target="_blank" rel="noopener noreferrer">Taneem Ullah Jan</a>
+      </p>
+
+      <div class="btn-row">
+        <a href="../files/gateverify.pdf" target="_blank" rel="noopener noreferrer" class="btn" id="btn-paper">
+          <!-- Paper icon -->
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z" />
+            <path
+              d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z" />
+          </svg>
+          Paper
+        </a>
+      </div>
+
+    </header>
+
+    <p>
+      Language model systems are increasingly shaped by the harnesses around their frozen weights, namely the
+      prompts, sampling configurations, multi-pass scaffolding, retrieval, and tools. These harnesses often change,
+      and each change is admitted or rejected on evidence. Yet that evidence is rarely independently checkable, and
+      repeated adaptive looks quietly invalidate per-test error control. This paper presents GateVerify, a formal
+      verification of the measurement and decision layer of an adaptive evaluation pipeline for harness changes. The
+      decision procedures, the multiplicity accounting, and the session lifecycle are specified in Lean 4, the
+      implementation is checked against the specification on executed transcripts, and an admission checker refuses
+      any record the kernel does not accept. The central result is a machine-checked adaptive multiplicity bound. A
+      family of mutations evaluated under the null at per-look level &alpha; makes at most K &middot; &alpha;/(1&minus;&alpha;)
+      false decisions in expectation over a budget of K looks, however adaptively it behaves. The constant is
+      asymptotically tight, and the bound extends to adaptive processes of unbounded depth at the same fixed budget.
+      Five machine-checked witnesses pin where the implementation departs from its own design, divergences the
+      library&apos;s own tests missed. A predeclared six-iteration case study exercised the exact sign test on live
+      models, and a predeclared positive control tested the admission pipeline itself end to end. Every nominally
+      significant effect among proposed mutations was harmful and was refused, an oracle-assisted positive control
+      committed as designed, and power calculations show that realistic effects at this model scale are not
+      resolvable with the decks used.
+    </p>
+
+    <hr>
+
+    <section class="section" id="problem" aria-labelledby="h-problem">
+      <h2 id="h-problem">The Problem</h2>
+
+      <p>
+        Adaptive agent systems increasingly modify their own harnesses. Prompts, tool schemas, retrieval rules, and
+        contracts all change at runtime, and each change is an implicit claim that the system has improved. In
+        typical workflows that claim is accepted on the strength of a single measurement or a benchmark average, the
+        evidence is not independently checkable, and repeated adaptive looks quietly invalidate the error control of
+        the tests being reused. GateVerify verifies the measurement-and-decision layer itself. Every admission
+        decision is derived from a recorded chain of evidence whose arithmetic, accounting, and conformance are
+        independently re-verified before any change is admitted, and the accounting rules that make this possible
+        are themselves machine-checked.
+      </p>
+    </section>
+
+    <hr>
+
+    <section class="section" id="pipeline" aria-labelledby="h-pipeline">
+      <h2 id="h-pipeline">The Admission Pipeline</h2>
+
+      <p>
+        A proposed harness change is measured on a frozen deck, the verdicts and pool moves are recorded, and
+        admission control independently re-verifies the record before the change is admitted, refused, or abstained
+        with the evidence kept.
+      </p>
+
+      <figure id="fig-pipeline">
+        <img src="./images/fig1_admission_pipeline.png"
+          alt="The GateVerify admission pipeline: a proposed harness change is measured on a frozen deck, verdicts and pool moves are recorded, and admission control re-verifies the record before admitting, refusing, or abstaining"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 1. The admission pipeline. Every change is measured, every measurement is recorded, and admission
+          control independently re-verifies the evidence before a change is admitted.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="stack" aria-labelledby="h-stack">
+      <h2 id="h-stack">The Verification Stack</h2>
+
+      <p>
+        Each layer is checked by the one beneath it, from admission control down through conformance, accounting,
+        and decision procedures to the mathematical specification in the proof kernel. Five machine-checked
+        witnesses pin the known divergences between the implementation and its specification.
+      </p>
+
+      <figure id="fig-stack">
+        <img src="./images/fig2_verification_stack.png"
+          alt="The GateVerify verification stack: each layer is checked by the one beneath it, from admission control down through conformance, accounting, and decision procedures to the mathematical specification in the proof kernel"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 2. The verification stack. Proof ends where the world begins, and the boundary is exact. Five
+          machine-checked witnesses pin where the implementation departs from its specification.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="results" aria-labelledby="h-results">
+      <h2 id="h-results">Results at a Glance</h2>
+
+      <ul>
+        <li>
+          The central multiplicity bound is machine-checked in Lean 4 with zero sorry. Over a budget of K looks at
+          per-look level &alpha;, expected false decisions never exceed &alpha;&times;K/(1&minus;&alpha;), and the bound
+          extends to adaptive processes of unbounded depth at the same fixed budget.
+        </li>
+        <li>
+          Five machine-checked witnesses pin where the implementation departs from its own specification,
+          divergences the library&apos;s own tests missed.
+        </li>
+        <li>
+          An oracle-assisted positive control passed end to end through the unmodified pipeline, 18 wins against 0
+          losses at p = 7.6&times;10<sup>&minus;6</sup>, committed as designed, with the admission checker
+          independently verifying the recorded evidence.
+        </li>
+        <li>
+          Across six experiment iterations and 2573 measurement calls, every nominally significant detection among
+          proposed mutations was harmful and was refused, and the one promising candidate was indistinguishable from
+          noise on replication.
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="section" id="lineage" aria-labelledby="h-lineage">
+      <h2 id="h-lineage">Lineage</h2>
+
+      <p>
+        GateVerify is the formal verification of the measurement-and-decision layer of
+        <a href="../gateadapt" target="_blank" rel="noopener noreferrer">GateAdapt</a>. What GateAdapt admitted on
+        evidence, GateVerify makes independently checkable.
+      </p>
+
+      <p>
+        If you work on <strong>formal verification</strong>, <strong>adaptive evaluation</strong>, or
+        <strong>multiplicity control</strong> and see something here that contradicts your own numbers, I would
+        genuinely like to hear about it. And if you have the compute resources, an open position, or a project you
+        want to collaborate on, I am open to both work and collaboration. Please reach out at
+        <a href="mailto:taneemishere@gmail.com">taneemishere@gmail.com</a>.
+      </p>
+    </section>
+
+    <hr>
+
+    <section class="section" id="bibtex" aria-labelledby="h-bibtex">
+      <h2 id="h-bibtex">BibTeX</h2>
+
+      <div class="bibtex-block" id="bibtex-entry" role="region" aria-label="BibTeX citation">@article{gateverify,
+        title = {"GateVerify: Formal Verification for Evidence-Based Evaluation-Harness Changes"},
+        author = {Taneem Ullah Jan},
+        year = {2026},
+        url = {https://taneemishere.github.io/gateverify/}
+        }</div>
+
+    </section>
+
+    <footer class="page-footer" id="page-footer">
+      <p> <a href="https://info.flagcounter.com/48VZ"><img
+            src="https://s01.flagcounter.com/mini/48VZ/bg_FFFFFF/txt_000000/border_CCCCCC/flags_0/" alt=""
+            border="0"></a>
+      </p>
+    </footer>
+
+  </div>
+</body>
+
+</html>
