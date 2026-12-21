@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+
+  <title>SwitchPoint</title>
+  <meta name="description"
+    content="SwitchPoint: Learning When an Autonomous Post-Training Agent Should Change Strategy. A counterfactual branching protocol that turns mid-training strategy switching into a supervised decision problem; across 8 decision states and 36 branches, switching adds up to +44.3 accuracy points over continuing, and a 14-feature tree advisor cuts decision regret by 71%.">
+  <meta name="keywords"
+    content="SwitchPoint, post-training, counterfactual evaluation, strategy selection, autonomous agents, GRPO, rejection sampling fine-tuning, RFT, SFT, PostTrainBench, GSM8K, Qwen3, gradient-boosted trees, decision regret, LLM training">
+  <meta name="author" content="Taneem Ullah Jan">
+  <link rel="canonical" href="https://taneemishere.github.io/switchpoint/">
+
+  <meta property="og:title"
+    content="SwitchPoint: Learning When an Autonomous Post-Training Agent Should Change Strategy">
+  <meta property="og:description"
+    content="A counterfactual forking protocol that tests competing post-training strategies from the same live checkpoint; a 14-feature tree advisor trained on those branches cuts decision regret by 71% over always continuing.">
+  <meta property="og:url" content="https://taneemishere.github.io/switchpoint/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://taneemishere.github.io/images/switchpoint.png">
+  <meta property="og:image:width" content="2200">
+  <meta property="og:image:height" content="2200">
+  <meta property="og:image:alt"
+    content="SwitchPoint counterfactual forking diagram, competing post-training branches from a shared checkpoint with the learned advisor cutting decision regret by 71 percent">
+  <meta property="og:site_name" content="Taneem Ullah Jan">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@taneemishere">
+  <meta name="twitter:creator" content="@taneemishere">
+  <meta name="twitter:title"
+    content="SwitchPoint: Learning When an Autonomous Post-Training Agent Should Change Strategy">
+  <meta name="twitter:description"
+    content="A counterfactual forking protocol that tests competing post-training strategies from the same live checkpoint; a 14-feature tree advisor trained on those branches cuts decision regret by 71% over always continuing.">
+  <meta name="twitter:image" content="https://taneemishere.github.io/images/switchpoint.png">
+  <meta name="twitter:image:alt"
+    content="SwitchPoint counterfactual forking diagram, competing post-training branches from a shared checkpoint with the learned advisor cutting decision regret by 71 percent">
+
+  <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../favicon.png">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "name": "SwitchPoint: Learning When an Autonomous Post-Training Agent Should Change Strategy",
+      "author": {
+        "@type": "Person",
+        "name": "Taneem Ullah Jan",
+        "url": "https://taneemishere.github.io"
+      },
+      "url": "https://taneemishere.github.io/switchpoint/",
+      "description": "A counterfactual branching protocol that turns mid-training strategy switching into a supervised decision problem: four equal-budget actions forked from intermediate checkpoints, scored on a disjoint evaluation split, with a learned tree advisor cutting decision regret by 71% over always continuing.",
+      "datePublished": "2026-12-21",
+      "dateModified": "2026-12-21",
+      "keywords": "SwitchPoint, post-training, counterfactual evaluation, strategy selection, autonomous agents, GRPO, RFT, PostTrainBench, GSM8K, decision regret",
+      "inLanguage": "en"
+    }
+  </script>
+
+  <link rel="stylesheet" href="./stylesheet.css">
+</head>
+
+<body>
+  <div class="page-wrapper">
+
+    <header class="page-header">
+
+      <h1>
+        <span class="accent">SwitchPoint</span>: Learning When an Autonomous Post-Training Agent Should Change
+        Strategy
+      </h1>
+
+      <br>
+      <p class="author-note">Research and development work conducted</p>
+      <p class="author-note">by</p>
+      <p class="author-name" style="margin-bottom: 4px;">
+        <a href="https://taneemishere.github.io" target="_blank" rel="noopener noreferrer">Taneem Ullah Jan</a>
+      </p>
+      <p class="author-note" style="margin-bottom: 16px;">
+        <a href="https://newturing.ai" target="_blank" rel="noopener noreferrer">New Turing Institute</a>
+      </p>
+
+      <div class="btn-row">
+        <a href="../files/switchpoint.pdf" target="_blank" rel="noopener noreferrer" class="btn" id="btn-paper">
+          <!-- Paper icon -->
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z" />
+            <path
+              d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z" />
+          </svg>
+          Paper
+        </a>
+      </div>
+
+    </header>
+
+    <p>
+      Language-model agents can now run post-training pipelines end to end, yet they rarely abandon a failing or
+      plateaued strategy. Across 1,338 PostTrainBench trajectories, only 2.1% of consecutive training runs change
+      algorithm, data source, or stage, even when a single mid-run switch recovers double-digit accuracy. We
+      introduce SwitchPoint, a counterfactual branching protocol that turns mid-training strategy switching into a
+      supervised decision problem. From an intermediate checkpoint reached by a prior training history, SwitchPoint
+      executes four equal-budget actions (continue, switch to rejection-sampling fine-tuning, switch to GRPO, or
+      switch data source), scores every branch on a disjoint evaluation split, and tests whether the winning action
+      exceeds repeat-seed variance. On Qwen3-0.6B-Base and GSM8K across 8 decision states and 36 branches (32
+      primary branches and 4 repeat-seed controls), three distinct actions win depending on state, 6 of 8 states are
+      decisive above repeat noise (&sigma; = 0.018), and switching adds up to +44.3 accuracy points over continuing.
+      Under equal-weight leave-one-out cross-validation, per-action gradient-boosted trees trained on 14 state
+      features reach 0.038 mean decision regret (79.3% of oracle switching value, a 71% regret reduction over always
+      continuing). Zero-shot Nemotron-3-Ultra-550B reaches 0.057 regret, and worsens to 0.084 when raw outcomes from
+      other states are placed in its prompt.
+    </p>
+
+    <hr>
+
+    <section class="section" id="problem" aria-labelledby="h-problem">
+      <h2 id="h-problem">The Problem</h2>
+
+      <p>
+        Autonomous post-training agents are capable of writing training scripts and tuning hyperparameters, yet on
+        PostTrainBench (10 hours on one H100 GPU) the strongest agents average 23.2% compared with 51.1% for
+        official instruction-tuned models. Empirical analysis of 1,338 trajectories traces much of that gap to
+        strategy lock-in. Only 2.1% of adjacent training runs change algorithm, data source, or stage structure.
+        Given external evaluator feedback, agents adopted 22 of 22 execution-level suggestions and 0 of 21
+        strategy-level suggestions, even though a single human-ordered mid-run fork beat continuation by up to 17.4
+        percentage points under the same remaining budget. SwitchPoint turns that retrospective observation into a
+        measurable supervised task. Instead of guessing what might have happened from static logs, SwitchPoint forks
+        directly from intermediate checkpoints, runs every candidate strategy under an identical wall-clock budget,
+        and measures outcomes on a disjoint evaluation split.
+      </p>
+    </section>
+
+    <hr>
+
+    <section class="section" id="protocol" aria-labelledby="h-protocol">
+      <h2 id="h-protocol">The Counterfactual Forking Protocol</h2>
+
+      <p>
+        Each decision state is an intermediate Qwen3-0.6B-Base checkpoint reached after 1 to 3 prior post-training
+        segments. From that checkpoint, SwitchPoint executes four equal-budget actions (10 minutes each on a single
+        A100-40GB GPU), namely continuing the active recipe, switching to rejection-sampling fine-tuning (RFT),
+        switching to GRPO, or switching data source between decontaminated GSM8K and MetaMathQA. When a method
+        switch targets the already active method, it resolves to SFT on the current source so every switch differs
+        from continuing. Every branch is scored by exact numeric answer match on 300 fixed problems from a disjoint
+        label split, and repeated continuation seeds set a pooled repeat-noise floor (&sigma; = 0.018 at 10 minutes;
+        2&sigma; = 3.6 percentage points). Strategy deciders observe only the prior training history and diagnostic
+        curve, never checkpoint weights or branch outcomes for the test state.
+      </p>
+
+      <figure id="fig-pipeline">
+        <img src="./images/fig1_pipeline.png"
+          alt="The SwitchPoint counterfactual data collection and held-out evaluation pipeline: intermediate checkpoints fork into four equal-budget post-training actions scored on 300 held-out GSM8K problems, producing supervised labels and a per-state oracle ceiling for comparing a learned strategy advisor against a 550B language model by mean decision regret"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 1. SwitchPoint counterfactual data collection (Zone 1) and held-out strategy evaluation (Zone 2).
+          Every decision state forks into four equal-budget post-training actions evaluated on a disjoint GSM8K
+          split, and deciders are scored by mean decision regret against the per-state best action.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="outcomes" aria-labelledby="h-outcomes">
+      <h2 id="h-outcomes">Action Outcomes Across Decision States</h2>
+
+      <p>
+        No single action dominates across the 8 decision states. Six of the 8 states have a unique winner more than
+        2&sigma; (3.6 percentage points) ahead of the runner-up, and three distinct actions win depending on
+        training state. Whenever a run ended on GSM8K without severe collapse (States 1, 4, 5, 6, and 7), switching
+        data to MetaMathQA wins decisively by +5.3 to +14.3 points and lifts accuracy to 0.583&ndash;0.617. When
+        prior RFT degrades or collapses accuracy (States 2 and 3), method switches rescue the run, recovering +10.0
+        points on State 2 (where SFT and GRPO tie at 0.453) and +44.3 points on State 3 (0.030 continuing RFT versus
+        0.473 switching to SFT). On State 8, the only non-collapsed run ending on MetaMathQA, continuing wins at
+        0.490 while switching back to GSM8K drops 9.0 points to 0.400.
+      </p>
+
+      <figure id="fig-outcomes">
+        <img src="./images/fig2_outcomes.png"
+          alt="Held-out GSM8K accuracy matrix across 8 decision states and 4 actions after 10 minutes of post-training, with orange borders marking the best action in each row including the tie between Switch to RFT (resolving to SFT) and Switch to GRPO on State 2 at 0.453"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 2. Held-out GSM8K accuracy after 10 minutes of post-training across all 8 decision states and 4
+          actions (300 evaluation problems per branch). Three distinct actions win depending on state.
+        </figcaption>
+      </figure>
+
+      <figure id="fig-switch-value">
+        <img src="./images/fig4_switch_value.png"
+          alt="Bar chart ranking all 8 decision states by accuracy gain of the best action over continuing current training, from +44.3 points on State 3 down to 0.0 points on State 8, against the dashed 2 sigma repeat-noise threshold at 3.6 points"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 3. Accuracy gain of the best action over continuing current training at 10 minutes. Seven of eight
+          states exceed the 2&sigma; repeat-noise floor (3.6 points), and six of eight have a unique winner more
+          than 2&sigma; ahead of the runner-up.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="deciders" aria-labelledby="h-deciders">
+      <h2 id="h-deciders">Strategy Deciders</h2>
+
+      <p>
+        We compare ten deciders under exact equal-weight leave-one-out cross-validation (7 training states, 1
+        held-out state), spanning four fixed baselines, a plateau heuristic, standardized k-NN, a pairwise Copeland
+        comparator, per-action gradient-boosted regression trees trained on 14 scalar state features, and
+        Nemotron-3-Ultra-550B prompted both zero-shot and with leave-one-out outcome tables in context. Fixed rules
+        leave at least half of available switching value behind (always continuing incurs 0.131 regret; even the
+        in-sample best fixed action suffers 0.077 regret and drops to 0.077 accuracy on collapsed State 3).
+        Per-action gradient-boosted trees achieve 0.038 mean decision regret (79.3% of oracle switching value, 71%
+        lower regret than continuing), separating RFT collapse recovery from plateaued data switches using 7
+        training examples. Zero-shot Nemotron-3-Ultra-550B reaches 0.057 regret (65.0% captured switching value;
+        0.053 if one truncated reasoning trace is parsed from its final CoT line). Appending raw outcome tables from
+        the other 7 states to the 550B model&apos;s prompt worsens regret to 0.084 and doubles its harmful-switch
+        rate from 12.5% to 25.0%, pulling predictions toward the majority data-switch class at the expense of the
+        rare collapse-recovery rule on State 3.
+      </p>
+
+      <figure id="fig-regret">
+        <img src="./images/fig3_regret.png"
+          alt="Bar chart comparing mean decision regret across 8 states for Always continue (0.131), Random choice (0.105), Best fixed switch data (0.077), 550B LLM with past outcomes (0.084), 550B LLM zero-shot (0.057), and the learned tree advisor under leave-one-out cross-validation (0.038, minus 71 percent versus continuing)"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 4. Mean decision regret across the 8 decision states at 10 minutes. Per-action gradient-boosted trees
+          evaluated via equal-weight leave-one-out cross-validation reach 0.038 regret (&minus;71% relative to
+          always continuing), matching or improving on both 550B prompting conditions.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="results" aria-labelledby="h-results">
+      <h2 id="h-results">Results at a Glance</h2>
+
+      <ul>
+        <li>
+          Across 8 decision states and 36 branches (32 primary plus 4 repeat-seed controls), pooled repeat noise is
+          &sigma; = 0.018 (2&sigma; = 3.6 percentage points), 6 of 8 states are decisive, three distinct actions win
+          depending on state, and switching adds up to +44.3 points over continuing.
+        </li>
+        <li>
+          Under equal-weight leave-one-out cross-validation, per-action gradient-boosted trees trained on 14 state
+          features reach 0.038 mean regret (95% bootstrap CI [0.000, 0.075], 79.3% captured switching value),
+          compared with 0.131 for always continuing, 0.105 for analytical uniform random choice, 0.077 for the
+          in-sample best fixed action, and 0.057 (95% CI [0.013, 0.106]) for zero-shot Nemotron-3-Ultra-550B.
+        </li>
+        <li>
+          Pasting the other 7 states&apos; raw outcome tables into Nemotron-3-Ultra&apos;s prompt raises regret from
+          0.057 to 0.084 and doubles its harmful-switch rate to 25.0%, missing collapse recovery on State 3 (0.087
+          versus 0.473).
+        </li>
+        <li>
+          At n = 8 states, the 95% bootstrap intervals of the tree advisor and the zero-shot 550B model overlap, and
+          the tree advisor makes one harmful out-of-support switch on State 8 (the sole state where continuing wins
+          and the only non-collapsed run ending on MetaMathQA). Scaling to 40&ndash;60 balanced histories, longer
+          horizons, and closed-loop evaluation on the untouched 659-problem sealed split remains open work.
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="section" id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact">Contact</h2>
+
+      <p>
+        If you work on <strong>autonomous post-training</strong>, <strong>counterfactual evaluation</strong>, or
+        <strong>strategy selection for AI agents</strong> and see something here that contradicts your own numbers,
+        I would genuinely like to hear about it. And if you have the compute resources, an open position, or a
+        project you want to collaborate on, I am open to both work and collaboration. Please reach out at
+        <a href="mailto:taneemishere@gmail.com">taneemishere@gmail.com</a>.
+      </p>
+    </section>
+
+    <hr>
+
+    <section class="section" id="bibtex" aria-labelledby="h-bibtex">
+      <h2 id="h-bibtex">BibTeX</h2>
+
+      <div class="bibtex-block" id="bibtex-entry" role="region" aria-label="BibTeX citation">@article{switchpoint,
+        title = {"SwitchPoint: Learning When an Autonomous Post-Training Agent Should Change Strategy"},
+        author = {Taneem Ullah Jan},
+        year = {2026},
+        url = {https://taneemishere.github.io/switchpoint/}
+        }</div>
+
+    </section>
+
+    <footer class="page-footer" id="page-footer">
+      <p> <a href="https://info.flagcounter.com/48VZ"><img
+            src="https://s01.flagcounter.com/mini/48VZ/bg_FFFFFF/txt_000000/border_CCCCCC/flags_0/" alt=""
+            border="0"></a>
+      </p>
+    </footer>
+
+  </div>
+</body>
+
+</html>
