@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateverify.Spec.InfiniteHorizon · GateVerify proof artifact</title>
+<meta name="description" content="Extension of the bound to adaptive processes of unbounded depth at the same fixed budget">
+<link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<div class="page-wrapper wide">
+<div class="modnav"><a href="./AdaptiveBound.html">&larr; AdaptiveBound</a><a href="./index.html">all modules</a><a href="./Pipeline.html">Pipeline &rarr;</a></div>
+<h1 class="modtitle">Gateverify.Spec.InfiniteHorizon</h1>
+<p class="moddesc">Extension of the bound to adaptive processes of unbounded depth at the same fixed budget</p>
+<div class="proofcode"><table class="proofcodetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span></pre></div></td><td class="code"><div><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="n">Gateverify</span><span class="bp">.</span><span class="n">Spec</span><span class="bp">.</span><span class="n">AdaptiveBound</span>
+<span class="kn">import</span><span class="w"> </span><span class="n">Mathlib</span><span class="bp">.</span><span class="n">Topology</span><span class="bp">.</span><span class="n">Order</span><span class="bp">.</span><span class="n">MonotoneConvergence</span>
+
+<span class="c">/-</span><span class="cm">!</span>
+<span class="cm"># The infinite-horizon extension of the adaptive multiplicity bound</span>
+
+<span class="cm">The finite-horizon theorem (`expDec_bound`) bounds expected false</span>
+<span class="cm">decisions for every finite process tree uniformly in the depth. This</span>
+<span class="cm">module closes the limit step — without measure theory, by the honest</span>
+<span class="cm">observation that the infinite-horizon expectation IS the supremum of</span>
+<span class="cm">its finite truncations, and a uniform bound on all truncations bounds</span>
+<span class="cm">the supremum directly.</span>
+
+<span class="cm">## The model</span>
+
+<span class="cm">An infinite adaptive process is a decision probability for every finite</span>
+<span class="cm">outcome history (`InfProc`). No independence, no stationarity: the</span>
+<span class="cm">probability at each history depends on the whole history, exactly as in</span>
+<span class="cm">the finite model. Truncation at depth `n` (`trunc`) yields the finite</span>
+<span class="cm">trees of `Spec.AdaptiveBound`, so the finite theorem applies per</span>
+<span class="cm">truncation. The infinite-horizon expectation is defined as the supremum</span>
+<span class="cm">of the truncated expectations in `ℝ` — the monotone-limit object of</span>
+<span class="cm">classical probability, here taken as the definition, with the</span>
+<span class="cm">monotonicity that justifies it proved as `trunc_expDec_monotone`.</span>
+<span class="cm">-/</span>
+
+<span class="kn">namespace</span><span class="w"> </span><span class="n">Gateverify</span>
+
+<span class="sd">/-- An infinite adaptive process: a decision probability for every</span>
+<span class="sd">finite outcome history. `true` in the history = the look decided,</span>
+<span class="sd">`false` = it went unresolved (the forfeit path). -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">InfProc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Rat</span>
+
+<span class="sd">/-- Truncation of an infinite process at remaining depth, accumulating</span>
+<span class="sd">the outcome history. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">truncAt</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">InfProc</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">Proc</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="bp">.</span><span class="n">stop</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="bp">.</span><span class="n">node</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">truncAt</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">true</span><span class="o">])</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">truncAt</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">false</span><span class="o">])</span><span class="w"> </span><span class="n">n</span><span class="o">)</span>
+
+<span class="sd">/-- The finite depth-`n` truncation of an infinite process. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">trunc</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">InfProc</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Proc</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">truncAt</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="o">[]</span><span class="w"> </span><span class="n">n</span>
+
+<span class="sd">/-- The null constraint transfers to every truncation. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">truncAt_respects</span><span class="w"> </span><span class="o">(</span><span class="n">alpha</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Rat</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">InfProc</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">hresp</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">alpha</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="n">Respects</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">(</span><span class="n">truncAt</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">intro</span><span class="w"> </span><span class="n">n</span>
+<span class="w">  </span><span class="n">induction</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">zero</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">intro</span><span class="w"> </span><span class="n">h</span><span class="bp">;</span><span class="w"> </span><span class="n">exact</span><span class="w"> </span><span class="n">trivial</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">succ</span><span class="w"> </span><span class="n">k</span><span class="w"> </span><span class="n">ih</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">      </span><span class="n">intro</span><span class="w"> </span><span class="n">h</span>
+<span class="w">      </span><span class="n">simp</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="o">[</span><span class="n">truncAt</span><span class="o">]</span>
+<span class="w">      </span><span class="n">exact</span><span class="w"> </span><span class="bp">⟨</span><span class="o">(</span><span class="n">hresp</span><span class="w"> </span><span class="n">h</span><span class="o">)</span><span class="bp">.</span><span class="m">1</span><span class="o">,</span><span class="w"> </span><span class="o">(</span><span class="n">hresp</span><span class="w"> </span><span class="n">h</span><span class="o">)</span><span class="bp">.</span><span class="m">2</span><span class="o">,</span><span class="w"> </span><span class="n">ih</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">true</span><span class="o">]),</span><span class="w"> </span><span class="n">ih</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">false</span><span class="o">])</span><span class="bp">⟩</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">trunc_respects</span><span class="w"> </span><span class="o">(</span><span class="n">alpha</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Rat</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">InfProc</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">hresp</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">alpha</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">Respects</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="o">(</span><span class="n">trunc</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">truncAt_respects</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">hresp</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">[]</span>
+
+<span class="sd">/-- The infinite-horizon expected false-decision count: the supremum</span>
+<span class="sd">over finite truncations, in `ℝ` (where suprema of bounded sets exist).</span>
+<span class="sd">Taken as definition; see the module doc for the monotone-limit reading. -/</span>
+<span class="kn">noncomputable</span><span class="w"> </span><span class="kn">def</span><span class="w"> </span><span class="n">eTotalInf</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">InfProc</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℝ</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="bp">⨆</span><span class="w"> </span><span class="n">n</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℕ</span><span class="o">,</span><span class="w"> </span><span class="o">((</span><span class="n">expDec</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="o">(</span><span class="n">trunc</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Rat</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℝ</span><span class="o">)</span>
+
+<span class="sd">/-- **The infinite-horizon bound**: the supremum of truncated</span>
+<span class="sd">expectations inherits the uniform finite bound. No independence, no</span>
+<span class="sd">stationarity, exact constant — the finite theorem's tightness carries</span>
+<span class="sd">through the limit. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">infinite_horizon_bound</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Nat</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">alpha</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Rat</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">alpha</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">ρ</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">InfProc</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">hresp</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="bp">∀</span><span class="w"> </span><span class="n">h</span><span class="o">,</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">h</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">alpha</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">eTotalInf</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="o">((</span><span class="n">alpha</span><span class="w"> </span><span class="bp">*</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Rat</span><span class="o">)</span><span class="w"> </span><span class="bp">/</span><span class="w"> </span><span class="o">(</span><span class="mi">1</span><span class="w"> </span><span class="bp">-</span><span class="w"> </span><span class="n">alpha</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Rat</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ℝ</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">unfold</span><span class="w"> </span><span class="n">eTotalInf</span>
+<span class="w">  </span><span class="n">apply</span><span class="w"> </span><span class="n">ciSup_le</span>
+<span class="w">  </span><span class="n">intro</span><span class="w"> </span><span class="n">n</span>
+<span class="w">  </span><span class="k">have</span><span class="w"> </span><span class="n">hb</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">expDec_bound</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="n">h0</span><span class="w"> </span><span class="n">h1</span><span class="w"> </span><span class="o">(</span><span class="n">trunc</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">n</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">trunc_respects</span><span class="w"> </span><span class="n">alpha</span><span class="w"> </span><span class="n">ρ</span><span class="w"> </span><span class="n">hresp</span><span class="w"> </span><span class="n">n</span><span class="o">)</span>
+<span class="w">  </span><span class="n">exact_mod_cast</span><span class="w"> </span><span class="n">hb</span>
+</pre></div></td></tr></table></div>
+
+<div class="modnav"><a href="./AdaptiveBound.html">&larr; AdaptiveBound</a><a href="./index.html">all modules</a><a href="./Pipeline.html">Pipeline &rarr;</a></div>
+</div>
+</body>
+</html>

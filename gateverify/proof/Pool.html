@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateverify.Spec.Pool · GateVerify proof artifact</title>
+<meta name="description" content="The alpha-pool accounting machine and its conservation invariants">
+<link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<div class="page-wrapper wide">
+<div class="modnav"><a href="./ZTest.html">&larr; ZTest</a><a href="./index.html">all modules</a><a href="./AdaptiveBound.html">AdaptiveBound &rarr;</a></div>
+<h1 class="modtitle">Gateverify.Spec.Pool</h1>
+<p class="moddesc">The alpha-pool accounting machine and its conservation invariants</p>
+<div class="proofcode"><table class="proofcodetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">  1</span>
+<span class="normal">  2</span>
+<span class="normal">  3</span>
+<span class="normal">  4</span>
+<span class="normal">  5</span>
+<span class="normal">  6</span>
+<span class="normal">  7</span>
+<span class="normal">  8</span>
+<span class="normal">  9</span>
+<span class="normal"> 10</span>
+<span class="normal"> 11</span>
+<span class="normal"> 12</span>
+<span class="normal"> 13</span>
+<span class="normal"> 14</span>
+<span class="normal"> 15</span>
+<span class="normal"> 16</span>
+<span class="normal"> 17</span>
+<span class="normal"> 18</span>
+<span class="normal"> 19</span>
+<span class="normal"> 20</span>
+<span class="normal"> 21</span>
+<span class="normal"> 22</span>
+<span class="normal"> 23</span>
+<span class="normal"> 24</span>
+<span class="normal"> 25</span>
+<span class="normal"> 26</span>
+<span class="normal"> 27</span>
+<span class="normal"> 28</span>
+<span class="normal"> 29</span>
+<span class="normal"> 30</span>
+<span class="normal"> 31</span>
+<span class="normal"> 32</span>
+<span class="normal"> 33</span>
+<span class="normal"> 34</span>
+<span class="normal"> 35</span>
+<span class="normal"> 36</span>
+<span class="normal"> 37</span>
+<span class="normal"> 38</span>
+<span class="normal"> 39</span>
+<span class="normal"> 40</span>
+<span class="normal"> 41</span>
+<span class="normal"> 42</span>
+<span class="normal"> 43</span>
+<span class="normal"> 44</span>
+<span class="normal"> 45</span>
+<span class="normal"> 46</span>
+<span class="normal"> 47</span>
+<span class="normal"> 48</span>
+<span class="normal"> 49</span>
+<span class="normal"> 50</span>
+<span class="normal"> 51</span>
+<span class="normal"> 52</span>
+<span class="normal"> 53</span>
+<span class="normal"> 54</span>
+<span class="normal"> 55</span>
+<span class="normal"> 56</span>
+<span class="normal"> 57</span>
+<span class="normal"> 58</span>
+<span class="normal"> 59</span>
+<span class="normal"> 60</span>
+<span class="normal"> 61</span>
+<span class="normal"> 62</span>
+<span class="normal"> 63</span>
+<span class="normal"> 64</span>
+<span class="normal"> 65</span>
+<span class="normal"> 66</span>
+<span class="normal"> 67</span>
+<span class="normal"> 68</span>
+<span class="normal"> 69</span>
+<span class="normal"> 70</span>
+<span class="normal"> 71</span>
+<span class="normal"> 72</span>
+<span class="normal"> 73</span>
+<span class="normal"> 74</span>
+<span class="normal"> 75</span>
+<span class="normal"> 76</span>
+<span class="normal"> 77</span>
+<span class="normal"> 78</span>
+<span class="normal"> 79</span>
+<span class="normal"> 80</span>
+<span class="normal"> 81</span>
+<span class="normal"> 82</span>
+<span class="normal"> 83</span>
+<span class="normal"> 84</span>
+<span class="normal"> 85</span>
+<span class="normal"> 86</span>
+<span class="normal"> 87</span>
+<span class="normal"> 88</span>
+<span class="normal"> 89</span>
+<span class="normal"> 90</span>
+<span class="normal"> 91</span>
+<span class="normal"> 92</span>
+<span class="normal"> 93</span>
+<span class="normal"> 94</span>
+<span class="normal"> 95</span>
+<span class="normal"> 96</span>
+<span class="normal"> 97</span>
+<span class="normal"> 98</span>
+<span class="normal"> 99</span>
+<span class="normal">100</span>
+<span class="normal">101</span>
+<span class="normal">102</span>
+<span class="normal">103</span>
+<span class="normal">104</span>
+<span class="normal">105</span>
+<span class="normal">106</span>
+<span class="normal">107</span>
+<span class="normal">108</span>
+<span class="normal">109</span>
+<span class="normal">110</span>
+<span class="normal">111</span>
+<span class="normal">112</span>
+<span class="normal">113</span>
+<span class="normal">114</span>
+<span class="normal">115</span>
+<span class="normal">116</span>
+<span class="normal">117</span>
+<span class="normal">118</span>
+<span class="normal">119</span>
+<span class="normal">120</span>
+<span class="normal">121</span>
+<span class="normal">122</span>
+<span class="normal">123</span>
+<span class="normal">124</span>
+<span class="normal">125</span>
+<span class="normal">126</span>
+<span class="normal">127</span>
+<span class="normal">128</span>
+<span class="normal">129</span>
+<span class="normal">130</span>
+<span class="normal">131</span>
+<span class="normal">132</span>
+<span class="normal">133</span>
+<span class="normal">134</span>
+<span class="normal">135</span>
+<span class="normal">136</span>
+<span class="normal">137</span>
+<span class="normal">138</span>
+<span class="normal">139</span>
+<span class="normal">140</span>
+<span class="normal">141</span>
+<span class="normal">142</span>
+<span class="normal">143</span></pre></div></td><td class="code"><div><pre><span></span><span class="c">/-</span><span class="cm">!</span>
+<span class="cm"># The AlphaPool accounting machine — specification and invariants</span>
+
+<span class="cm">Reference: `reference/gateadapt-library/multiplicity.py` (`AlphaPool`) and</span>
+<span class="cm">its use in `gate.py` (`_reserve_look`, `_refund`).</span>
+
+<span class="cm">## Why the machine is integer arithmetic in exact arithmetic</span>
+
+<span class="cm">The pool prices every look in equal shares `alpha = wealth / looks` and the</span>
+<span class="cm">guard for funding a look is `remaining_wealth ≥ alpha`. In exact rational</span>
+<span class="cm">arithmetic `wealth = looks · alpha` exactly, so *every* quantity the pool</span>
+<span class="cm">ever holds is an integer multiple of the share. Dividing through by</span>
+<span class="cm">`alpha &gt; 0`, the whole machine is integer arithmetic in units of shares:</span>
+<span class="cm">state `spent` (net shares currently spent), allocate succeeds iff</span>
+<span class="cm">`spent &lt; looks`, a look spends one share, a decided look refunds it, an</span>
+<span class="cm">unresolved look forfeits it.</span>
+
+<span class="cm">The Python uses floats plus a `1e-12` epsilon tolerance in the guard — a</span>
+<span class="cm">float artifact needed because `0.1 / 4` is not exactly representable in</span>
+<span class="cm">binary. The exact spec uses strict comparison; see `docs/pr2_alpha_pool.md`</span>
+<span class="cm">for the conformance note on the epsilon boundary.</span>
+
+<span class="cm">## What `looks` is — and is not</span>
+
+<span class="cm">`looks` prices the shares; it is **not** a cap on the number of looks.</span>
+<span class="cm">`allocate` never consults `_look_index` against `looks`, so a family whose</span>
+<span class="cm">looks keep deciding (and refunding) can look indefinitely — `looks_left`</span>
+<span class="cm">can go negative in the Python. The only drain is forfeiture by unresolved</span>
+<span class="cm">looks. The spec pins this behavior exactly.</span>
+<span class="cm">-/</span>
+
+<span class="kn">namespace</span><span class="w"> </span><span class="n">Gateverify</span>
+
+<span class="sd">/-- Refund of a decided look: exact subtraction of the share. The Python</span>
+<span class="sd">clamps with `max(0, ·)`, but the clamp is dead code in every well-formed</span>
+<span class="sd">execution — `_refund` is only ever called for a look whose own spend</span>
+<span class="sd">succeeded, so the share being refunded is always present. The spec models</span>
+<span class="sd">the well-formed machine (non-negativity is its invariant, threaded through</span>
+<span class="sd">the preservation theorem); the clamp's unreachability is recorded in the</span>
+<span class="sd">phase doc as a spec-worthy property of the implementation. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">refundLook</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">-</span><span class="w"> </span><span class="mi">1</span>
+
+<span class="kn">theorem</span><span class="w"> </span><span class="n">refundLook_undoes_spend</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">refundLook</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">change</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">-</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">st</span>
+<span class="w">  </span><span class="n">omega</span>
+
+<span class="sd">/-- `allocate`+`spend`+outcome of one funded look as one transaction,</span>
+<span class="sd">matching `_reserve_look` followed by `_refund`: succeeds only when a full</span>
+<span class="sd">share remains — fewer than `looks` net shares spent (exact-arithmetic form</span>
+<span class="sd">of `remaining_wealth ≥ alpha` after dividing `wealth = looks · alpha`</span>
+<span class="sd">through by `alpha &gt; 0`).</span>
+
+<span class="sd">`refunded` is the share-return bit, and the machine is agnostic to its</span>
+<span class="sd">cause: in the implementation a funded look's share returns on **either**</span>
+<span class="sd">outcome — the look decides (COMMIT/REJECT) or the look is cancelled</span>
+<span class="sd">because `_synthesize` draws no fresh items — while it is forfeited only</span>
+<span class="sd">when the look is genuinely unresolved. The accounting depends only on</span>
+<span class="sd">refunded-vs-forfeited, so the three real outcomes collapse to this bit.</span>
+
+<span class="sd">Mode restriction: this transition models `refund_decided = true` — the</span>
+<span class="sd">default and the configuration the implementation's guarantee claim rests</span>
+<span class="sd">on. The strict regime (`refund_decided = false`, refund is a no-op) is</span>
+<span class="sd">`lookStrict` below. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">refunded</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Option</span><span class="w"> </span><span class="n">Int</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="o">(</span><span class="k">if</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="n">refundLook</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">none</span>
+
+<span class="sd">/-- The strict regime (`refund_decided = false`): every funded look keeps</span>
+<span class="sd">its share regardless of outcome. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">lookStrict</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Option</span><span class="w"> </span><span class="n">Int</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">none</span>
+
+<span class="sd">/-- In the strict regime every look is consumed: after `looks` funded</span>
+<span class="sd">looks the pool funds nothing further — the budget caps total looks of any</span>
+<span class="sd">kind, the crudest multiplicity control. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">strict_drain</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">≥</span><span class="w"> </span><span class="n">looks</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">lookStrict</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">unfold</span><span class="w"> </span><span class="n">lookStrict</span>
+<span class="w">  </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">if_neg</span><span class="w"> </span><span class="o">(</span><span class="k">by</span><span class="w"> </span><span class="n">omega</span><span class="o">)]</span>
+
+<span class="sd">/-- Non-negativity is the machine's invariant: `spent` starts at 0 and</span>
+<span class="sd">every transition preserves it. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">look_preserves_nonneg</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">refunded</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">hnn</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">st</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st'</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">hlook</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="n">st'</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="mi">0</span><span class="w"> </span><span class="bp">≤</span><span class="w"> </span><span class="n">st'</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">unfold</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">hlook</span>
+<span class="w">  </span><span class="n">by_cases</span><span class="w"> </span><span class="n">hf</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">looks</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">if_pos</span><span class="w"> </span><span class="n">hf</span><span class="o">]</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">hlook</span>
+<span class="w">    </span><span class="n">cases</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="k">with</span>
+<span class="w">    </span><span class="bp">|</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">        </span><span class="n">simp</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="o">[</span><span class="n">if_true</span><span class="o">,</span><span class="w"> </span><span class="n">Option</span><span class="bp">.</span><span class="n">some</span><span class="bp">.</span><span class="n">injEq</span><span class="o">]</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">hlook</span>
+<span class="w">        </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="bp">←</span><span class="w"> </span><span class="n">hlook</span><span class="o">,</span><span class="w"> </span><span class="n">refundLook_undoes_spend</span><span class="o">]</span>
+<span class="w">        </span><span class="n">exact</span><span class="w"> </span><span class="n">hnn</span>
+<span class="w">    </span><span class="bp">|</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">        </span><span class="n">simp</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">hlook</span>
+<span class="w">        </span><span class="n">omega</span>
+<span class="w">  </span><span class="bp">·</span><span class="w"> </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">if_neg</span><span class="w"> </span><span class="n">hf</span><span class="o">]</span><span class="w"> </span><span class="k">at</span><span class="w"> </span><span class="n">hlook</span>
+<span class="w">    </span><span class="n">contradiction</span>
+
+<span class="sd">/-- **The conservation invariant** (`refund_decided = true`): net spent</span>
+<span class="sd">shares exactly equal the number of unresolved looks. Proved per-step: a</span>
+<span class="sd">decided look leaves `spent` unchanged, an unresolved one adds exactly one</span>
+<span class="sd">share. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">look_spent</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">refunded</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">looks</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="bp">∃</span><span class="w"> </span><span class="n">st'</span><span class="o">,</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="n">st'</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">      </span><span class="n">st'</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="o">(</span><span class="k">if</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="mi">1</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">unfold</span><span class="w"> </span><span class="n">look</span>
+<span class="w">  </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">if_pos</span><span class="w"> </span><span class="n">h</span><span class="o">]</span>
+<span class="w">  </span><span class="n">cases</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="k">with</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">      </span><span class="n">refine</span><span class="w"> </span><span class="bp">⟨</span><span class="n">st</span><span class="o">,</span><span class="w"> </span><span class="bp">?_</span><span class="o">,</span><span class="w"> </span><span class="bp">?_⟩</span>
+<span class="w">      </span><span class="bp">·</span><span class="w"> </span><span class="n">simp</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="o">[</span><span class="n">if_true</span><span class="o">,</span><span class="w"> </span><span class="n">Option</span><span class="bp">.</span><span class="n">some</span><span class="bp">.</span><span class="n">injEq</span><span class="o">]</span>
+<span class="w">        </span><span class="n">exact</span><span class="w"> </span><span class="n">refundLook_undoes_spend</span><span class="w"> </span><span class="n">st</span>
+<span class="w">      </span><span class="bp">·</span><span class="w"> </span><span class="n">simp</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">      </span><span class="n">refine</span><span class="w"> </span><span class="bp">⟨</span><span class="n">st</span><span class="w"> </span><span class="bp">+</span><span class="w"> </span><span class="mi">1</span><span class="o">,</span><span class="w"> </span><span class="bp">?_</span><span class="o">,</span><span class="w"> </span><span class="bp">?_⟩</span>
+<span class="w">      </span><span class="bp">·</span><span class="w"> </span><span class="n">rfl</span>
+<span class="w">      </span><span class="bp">·</span><span class="w"> </span><span class="n">rfl</span>
+
+<span class="sd">/-- **The drain theorem**: at most `looks` unresolved looks can ever be</span>
+<span class="sd">funded — each unresolved look permanently forfeits one share, and the</span>
+<span class="sd">guard refuses funding once `looks` net shares are spent. This is the</span>
+<span class="sd">deterministic heart of the multiplicity bound: the budget exhaustion the</span>
+<span class="sd">probabilistic argument multiplies against. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">drain</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">refunded</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">≥</span><span class="w"> </span><span class="n">looks</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">look</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="n">refunded</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">unfold</span><span class="w"> </span><span class="n">look</span>
+<span class="w">  </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">if_neg</span><span class="w"> </span><span class="o">(</span><span class="k">by</span><span class="w"> </span><span class="n">omega</span><span class="o">)]</span>
+
+<span class="sd">/-- Decided looks never drain the pool: a decided look returns the state</span>
+<span class="sd">exactly, so refund-on-decision families are limited only by indecision —</span>
+<span class="sd">the exact content of the pool's docstring claim "decisive tests keep the</span>
+<span class="sd">family alive, only indecision drains it." -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">decided_look_neutral</span><span class="w"> </span><span class="o">(</span><span class="n">looks</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span>
+<span class="w">    </span><span class="o">(</span><span class="n">h</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="bp">&lt;</span><span class="w"> </span><span class="n">looks</span><span class="o">)</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">look</span><span class="w"> </span><span class="n">looks</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">unfold</span><span class="w"> </span><span class="n">look</span>
+<span class="w">  </span><span class="n">rw</span><span class="w"> </span><span class="o">[</span><span class="n">if_pos</span><span class="w"> </span><span class="n">h</span><span class="o">]</span>
+<span class="w">  </span><span class="n">simp</span><span class="w"> </span><span class="n">only</span><span class="w"> </span><span class="o">[</span><span class="n">if_true</span><span class="o">,</span><span class="w"> </span><span class="n">Option</span><span class="bp">.</span><span class="n">some</span><span class="bp">.</span><span class="n">injEq</span><span class="o">]</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="n">refundLook_undoes_spend</span><span class="w"> </span><span class="n">st</span>
+
+<span class="kn">end</span><span class="w"> </span><span class="n">Gateverify</span>
+</pre></div></td></tr></table></div>
+
+<div class="modnav"><a href="./ZTest.html">&larr; ZTest</a><a href="./index.html">all modules</a><a href="./AdaptiveBound.html">AdaptiveBound &rarr;</a></div>
+</div>
+</body>
+</html>

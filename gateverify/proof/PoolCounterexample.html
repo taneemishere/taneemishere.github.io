@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateverify.Conformance.PoolCounterexample · GateVerify proof artifact</title>
+<meta name="description" content="The implementation funds a fifth look after the pool is exactly exhausted; the exact specification refuses">
+<link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<div class="page-wrapper wide">
+<div class="modnav"><a href="./Pairing.html">&larr; Pairing</a><a href="./index.html">all modules</a><a href="./StrictLedgerWitness.html">StrictLedgerWitness &rarr;</a></div>
+<h1 class="modtitle">Gateverify.Conformance.PoolCounterexample</h1>
+<p class="moddesc">The implementation funds a fifth look after the pool is exactly exhausted; the exact specification refuses</p>
+<div class="proofcode"><table class="proofcodetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span></pre></div></td><td class="code"><div><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="n">Gateverify</span><span class="bp">.</span><span class="n">Spec</span><span class="bp">.</span><span class="n">Pool</span>
+
+<span class="c">/-</span><span class="cm">!</span>
+<span class="cm"># The overfunding counterexample — spec side of the witness</span>
+
+<span class="cm">Scenario (transcript: `conformance/pool_counterexample_transcript.json`,</span>
+<span class="cm">driver: `conformance/run_pool_counterexample.py`): wealth `2⁻⁴⁰`, four</span>
+<span class="cm">looks, share exactly `2⁻⁴²` — exactly representable in binary floating</span>
+<span class="cm">point, so no representation fuzz is involved anywhere. Four unresolved</span>
+<span class="cm">looks forfeit every share; the pool is exactly exhausted.</span>
+
+<span class="cm">- **The implementation** funds a fifth look: the transcript records</span>
+<span class="cm">  `allocate()` returning `2.27e-13` with `remaining == 0.0` exactly.</span>
+<span class="cm">- **The exact spec** refuses, kernel-verified below: after four</span>
+<span class="cm">  unresolved looks the machine state is `spent = 4 = looks`, and both the</span>
+<span class="cm">  executable transition and the proved `drain` theorem deny funding.</span>
+
+<span class="cm">This is the project's first machine-checked counterexample witness: a</span>
+<span class="cm">concrete input on which the implementation provably diverges from the</span>
+<span class="cm">exact specification — not a bug hunt, a demonstration of what the</span>
+<span class="cm">conformance phase exists to produce. Practical impact is limited to</span>
+<span class="cm">small-share configurations, but the divergence is exact and structural:</span>
+<span class="cm">the epsilon guard is an overfunding band, documented in</span>
+<span class="cm">`docs/pr2_alpha_pool.md` and now witnessed.</span>
+<span class="cm">-/</span>
+
+<span class="kn">namespace</span><span class="w"> </span><span class="n">Gateverify</span>
+
+<span class="sd">/-- The exact machine, executed on the counterexample scenario: four</span>
+<span class="sd">unresolved looks from the initial state drive `spent` to exactly 4. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_exhaustion</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="o">(</span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">    </span><span class="o">(</span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">    </span><span class="o">(</span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">    </span><span class="o">(</span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">by</span>
+<span class="w">  </span><span class="n">exact</span><span class="w"> </span><span class="bp">⟨</span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="n">rfl</span><span class="bp">⟩</span>
+
+<span class="sd">/-- The exact spec refuses the fifth look — the fact the Python violates,</span>
+<span class="sd">kernel-verified by reduction. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_refusal</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">rfl</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_refusal_decided</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">rfl</span>
+
+<span class="sd">/-- And it is not merely a computational fact but an instance of the</span>
+<span class="sd">proved general theorem: `drain` covers every state at or past exhaustion,</span>
+<span class="sd">every outcome bit, every configuration — the counterexample is the</span>
+<span class="sd">executable shadow of a universal theorem. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_is_drain_instance</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">none</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">drain</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="n">false</span><span class="w"> </span><span class="o">(</span><span class="k">by</span><span class="w"> </span><span class="n">omega</span><span class="o">)</span>
+
+<span class="kn">end</span><span class="w"> </span><span class="n">Gateverify</span>
+</pre></div></td></tr></table></div>
+
+<div class="modnav"><a href="./Pairing.html">&larr; Pairing</a><a href="./index.html">all modules</a><a href="./StrictLedgerWitness.html">StrictLedgerWitness &rarr;</a></div>
+</div>
+</body>
+</html>

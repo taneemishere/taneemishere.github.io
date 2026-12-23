@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+<title>Lean 4 proof artifact · GateVerify</title>
+<meta name="description" content="The GateVerify Lean 4 proof artifact, browsable in the browser: the exact sign test, the adaptive multiplicity bound and its infinite-horizon extension, and machine-checked witnesses of implementation divergence.">
+<meta name="author" content="Taneem Ullah Jan">
+<link rel="canonical" href="https://taneemishere.github.io/gateverify/proof/">
+
+<meta property="og:title" content="GateVerify: Lean 4 proof artifact">
+<meta property="og:description"
+  content="The complete machine-checked development, browsable as it compiles: the exact sign test, the adaptive multiplicity bound and its infinite-horizon extension, and machine-checked witnesses of implementation divergence. Zero sorry, no axioms beyond the standard three.">
+<meta property="og:url" content="https://taneemishere.github.io/gateverify/proof/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://taneemishere.github.io/images/gateverify.png">
+<meta property="og:image:width" content="2200">
+<meta property="og:image:height" content="2200">
+<meta property="og:image:alt"
+  content="GateVerify admission pipeline diagram, evidence records cross a trust boundary into admission control backed by a machine-checked specification">
+<meta property="og:site_name" content="Taneem Ullah Jan">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@taneemishere">
+<meta name="twitter:creator" content="@taneemishere">
+<meta name="twitter:title" content="GateVerify: Lean 4 proof artifact">
+<meta name="twitter:description"
+  content="The complete machine-checked development, browsable as it compiles: the exact sign test, the adaptive multiplicity bound and its infinite-horizon extension, and machine-checked witnesses of implementation divergence.">
+<meta name="twitter:image" content="https://taneemishere.github.io/images/gateverify.png">
+<meta name="twitter:image:alt"
+  content="GateVerify admission pipeline diagram, evidence records cross a trust boundary into admission control backed by a machine-checked specification">
+
+<link rel="icon" type="image/png" sizes="96x96" href="../../favicon.png">
+<link rel="icon" href="../../favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../favicon.png">
+
+<link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<div class="page-wrapper">
+
+<header class="page-header">
+<h1><span class="accent">GateVerify</span> Lean 4 proof artifact</h1>
+<p class="author-note">the complete machine-checked development, browsable as it compiles</p>
+<div class="btn-row">
+<a href="../index.html" class="btn">
+  <!-- Back arrow icon -->
+  <svg viewBox="0 0 16 16" aria-hidden="true" style="width:16px;height:16px;fill:currentColor;flex-shrink:0">
+    <path
+      d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z" />
+  </svg>
+  project page
+</a>
+<a href="https://github.com/taneemishere/gateverify-lean" target="_blank" rel="noopener noreferrer" class="btn">
+  <!-- GitHub icon -->
+  <svg viewBox="0 0 16 16" aria-hidden="true" style="width:16px;height:16px;fill:currentColor;flex-shrink:0">
+    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38
+        0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52
+        0-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89
+        -3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27
+        2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82
+        2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55
+        .38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z" />
+  </svg>
+  GitHub
+</a>
+</div>
+</header>
+
+<p>
+Every admission decision in the pipeline is derived from a recorded chain of evidence, and the rules of that
+derivation are not trusted but proved. This artifact is the complete mathematical specification of the
+measurement-and-decision layer in Lean 4: the exact decision procedures, the multiplicity accounting machine, the
+pipeline transition system, and the witnesses that pin where the implementation departs from the specification.
+The whole development compiles with zero <code>sorry</code> under Lean v4.29.0 against mathlib v4.29.0, depends on
+no axioms beyond <code>propext</code>, <code>Classical.choice</code>, and <code>Quot.sound</code>, and is audited
+for both properties on every push. Nothing here requires running anything: what you see is what the kernel accepts.
+</p>
+
+<h2>The central result</h2>
+
+<p>
+A family of mutations evaluated under the null at per-look level &alpha; makes at most
+K&thinsp;&middot;&thinsp;&alpha;/(1&thinsp;&minus;&thinsp;&alpha;) false decisions in expectation over a budget of K
+looks, however adaptively it behaves, and the bound extends to adaptive processes of unbounded depth at the same
+fixed budget. The finite-horizon statement is
+<a href="./AdaptiveBound.html">expDec_bound</a>; the infinite-horizon extension is
+<a href="./InfiniteHorizon.html">infinite_horizon_bound</a>. The exact theorem statements are in the modules linked
+below, machine-checked as written.
+</p>
+
+
+<h2>How the proofs are organized</h2>
+
+<p>
+The artifact is three independent bodies of specification rather than one pyramid. The decision procedures, the
+multiplicity accounting, and the pipeline structure each stand on their own, and the witnesses and conformance
+replays pin the implementation to the specification it departs from or agrees with. The independence is itself
+meaningful: no part of the central result rests on anything but the small chain beneath it.
+</p>
+
+<div class="graphwrap">
+<img src="./dependency-graph.png" alt="Dependency structure of the proof artifact: three independent bodies of specification, with witnesses and conformance replays pinning each specification" style="width:100%;height:auto;display:block">
+</div>
+
+<h2>Modules</h2>
+
+<h3>Decision procedures</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>What it establishes</th><th>Lines</th></tr></thead>
+<tbody><tr><td class="modcell"><a href="./SignTest.html">Gateverify.Spec.SignTest</a></td><td>The exact two-sided sign test as a decision procedure over exact rational arithmetic</td><td class="linecell">109</td></tr>
+<tr><td class="modcell"><a href="./Binomial.html">Gateverify.Spec.Binomial</a></td><td>Exact binomial combinatorics in natural numbers, keeping every probability kernel-decidable</td><td class="linecell">104</td></tr>
+<tr><td class="modcell"><a href="./Randomization.html">Gateverify.Spec.Randomization</a></td><td>The exact paired randomization test over a complete enumeration of sign assignments</td><td class="linecell">110</td></tr>
+<tr><td class="modcell"><a href="./ZTest.html">Gateverify.Spec.ZTest</a></td><td>The paired z-test specified as an exact real-analytic object</td><td class="linecell">66</td></tr>
+</tbody>
+</table></div>
+
+<h3>Multiplicity accounting</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>What it establishes</th><th>Lines</th></tr></thead>
+<tbody><tr><td class="modcell"><a href="./Pool.html">Gateverify.Spec.Pool</a></td><td>The alpha-pool accounting machine and its conservation invariants</td><td class="linecell">144</td></tr>
+<tr><td class="modcell"><a href="./AdaptiveBound.html">Gateverify.Spec.AdaptiveBound</a></td><td>The adaptive multiplicity bound, expected false decisions at most alpha*K/(1-alpha) over a budget of K looks</td><td class="linecell">189</td></tr>
+<tr><td class="modcell"><a href="./InfiniteHorizon.html">Gateverify.Spec.InfiniteHorizon</a></td><td>Extension of the bound to adaptive processes of unbounded depth at the same fixed budget</td><td class="linecell">78</td></tr>
+</tbody>
+</table></div>
+
+<h3>Pipeline and measurement structure</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>What it establishes</th><th>Lines</th></tr></thead>
+<tbody><tr><td class="modcell"><a href="./Pipeline.html">Gateverify.Spec.Pipeline</a></td><td>The pipeline transition system, deck honesty and lifecycle integrity</td><td class="linecell">214</td></tr>
+<tr><td class="modcell"><a href="./Pairing.html">Gateverify.Spec.Pairing</a></td><td>Pairing, draw-slot, and cache structural invariants of measurement</td><td class="linecell">99</td></tr>
+</tbody>
+</table></div>
+
+<h3>Witnesses of divergence</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>What it establishes</th><th>Lines</th></tr></thead>
+<tbody><tr><td class="modcell"><a href="./PoolCounterexample.html">Gateverify.Conformance.PoolCounterexample</a></td><td>The implementation funds a fifth look after the pool is exactly exhausted; the exact specification refuses</td><td class="linecell">51</td></tr>
+<tr><td class="modcell"><a href="./StrictLedgerWitness.html">Gateverify.Conformance.StrictLedgerWitness</a></td><td>Strict-mode multiplicity control is silently voided whenever a ledger is present</td><td class="linecell">61</td></tr>
+<tr><td class="modcell"><a href="./RecommitOrderWitness.html">Gateverify.Conformance.RecommitOrderWitness</a></td><td>Ledger replay reconstructs the committed set in a different order than live admission</td><td class="linecell">81</td></tr>
+<tr><td class="modcell"><a href="./ScopeG0Witness.html">Gateverify.Conformance.ScopeG0Witness</a></td><td>Scope correction commits an artifact at a narrowed scope that the structural gate itself forbids</td><td class="linecell">101</td></tr>
+<tr><td class="modcell"><a href="./CacheIdentityWitness.html">Gateverify.Conformance.CacheIdentityWitness</a></td><td>Distinct evaluators collide on cache identity; one of them is never executed</td><td class="linecell">64</td></tr>
+</tbody>
+</table></div>
+
+<h3>Conformance on executed transcripts</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Module</th><th>What it establishes</th><th>Lines</th></tr></thead>
+<tbody><tr><td class="modcell"><a href="./SignTestGoldens.html">Gateverify.Conformance.SignTestGoldens</a></td><td>Golden panels for the exact sign test, kernel-checked against the specification</td><td class="linecell">157</td></tr>
+<tr><td class="modcell"><a href="./PipelineConformance.html">Gateverify.Conformance.PipelineConformance</a></td><td>The specification transition system replaying an executed multi-artifact session</td><td class="linecell">43</td></tr>
+<tr><td class="modcell"><a href="./PoolConformance.html">Gateverify.Conformance.PoolConformance</a></td><td>Real alpha-pool sessions replayed against the accounting machine</td><td class="linecell">113</td></tr>
+</tbody>
+</table></div>
+
+
+<p class="fineprint">
+The implementation being specified, the conformance harness that executes it, and the experiment runner are not
+part of this artifact. Module docstrings reference paths in that private tree; they document what each
+specification mirrors. In total 1784 lines of Lean 4 across 17 modules.
+</p>
+
+</div>
+</body>
+</html>

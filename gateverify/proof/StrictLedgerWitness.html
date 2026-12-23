@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateverify.Conformance.StrictLedgerWitness · GateVerify proof artifact</title>
+<meta name="description" content="Strict-mode multiplicity control is silently voided whenever a ledger is present">
+<link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<div class="page-wrapper wide">
+<div class="modnav"><a href="./PoolCounterexample.html">&larr; PoolCounterexample</a><a href="./index.html">all modules</a><a href="./RecommitOrderWitness.html">RecommitOrderWitness &rarr;</a></div>
+<h1 class="modtitle">Gateverify.Conformance.StrictLedgerWitness</h1>
+<p class="moddesc">Strict-mode multiplicity control is silently voided whenever a ledger is present</p>
+<div class="proofcode"><table class="proofcodetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span></pre></div></td><td class="code"><div><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="n">Gateverify</span><span class="bp">.</span><span class="n">Spec</span><span class="bp">.</span><span class="n">Pool</span>
+
+<span class="c">/-</span><span class="cm">!</span>
+<span class="cm"># The strict-ledger divergence — spec side of the witness</span>
+
+<span class="cm">Divergence confirmed by execution (transcript:</span>
+<span class="cm">`conformance/strict_ledger_transcript.json`, driver:</span>
+<span class="cm">`conformance/run_strict_ledger_witness.py`).</span>
+
+<span class="cm">The mechanism, all in the vendored source: `_refund` writes a</span>
+<span class="cm">`look_refund` ledger event even when `refund_decided = false` (the</span>
+<span class="cm">in-memory refund is a no-op, the write is not); `pools_from_ledger`</span>
+<span class="cm">applies every refund unconditionally because the pool configuration is</span>
+<span class="cm">not part of the ledger; and `_reserve_look` reloads the pool state from</span>
+<span class="cm">the ledger before allocating — so the replayed, refunded state clobbers</span>
+<span class="cm">the strict in-memory state at the very next look, even in a single</span>
+<span class="cm">process. **Strict-mode multiplicity control is silently voided whenever</span>
+<span class="cm">a ledger is configured.**</span>
+
+<span class="cm">The spec side, kernel-verified below: the same event sequence in exact</span>
+<span class="cm">accounting produces different states in the two machines — the strict</span>
+<span class="cm">machine keeps the share, the refunding machine returns it. The ledger</span>
+<span class="cm">replay implements the refunding machine; the strict configuration</span>
+<span class="cm">promises the strict one; the gate runs both at once.</span>
+<span class="cm">-/</span>
+
+<span class="kn">namespace</span><span class="w"> </span><span class="n">Gateverify</span>
+
+<span class="sd">/-- The event sequence of the witness scenario in exact share units:</span>
+<span class="sd">one look, funded and spent, then decided. In the strict machine</span>
+<span class="sd">(`refund_decided = false`) the share stays spent — this is what the</span>
+<span class="sd">configuration *promises*. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_strict_keeps</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">lookStrict</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">rfl</span>
+
+<span class="sd">/-- The refunding machine on the same decided look returns to zero —</span>
+<span class="sd">this is what the *ledger replay computes*, since it applies refunds</span>
+<span class="sd">unconditionally. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_replay_returns</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">rfl</span>
+
+<span class="sd">/-- The two accountings of the same events diverge — kernel-verified</span>
+<span class="sd">computation, and the exact content of the witness: which machine you are</span>
+<span class="sd">in depends on whether you read memory or ledger, and `_reserve_look`</span>
+<span class="sd">silently moves you from one to the other. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_divergence</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">lookStrict</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">∧</span><span class="w"> </span><span class="o">(</span><span class="mi">1</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">Int</span><span class="o">)</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">omega</span><span class="bp">⟩</span>
+
+<span class="sd">/-- The practical consequence, in exact accounting: after the reload, the</span>
+<span class="sd">strict family can fund strictly more looks than its configuration</span>
+<span class="sd">permits — the budget the strict regime was configured to enforce is</span>
+<span class="sd">restored behind its back. The drain theorem for the strict machine</span>
+<span class="sd">(`strict_drain`) provably does not apply to the ledger-reloaded state,</span>
+<span class="sd">because that state is the refunding machine's, not the strict one's. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_budget_restored</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="c1">-- strict machine after one decided look: spent 1, one share consumed</span>
+<span class="w">    </span><span class="n">lookStrict</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">1</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">    </span><span class="c1">-- reloaded state: spent 0, the full budget available again</span>
+<span class="w">    </span><span class="n">look</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="n">true</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="n">some</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="bp">⟨</span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="n">rfl</span><span class="bp">⟩</span>
+
+<span class="kn">end</span><span class="w"> </span><span class="n">Gateverify</span>
+</pre></div></td></tr></table></div>
+
+<div class="modnav"><a href="./PoolCounterexample.html">&larr; PoolCounterexample</a><a href="./index.html">all modules</a><a href="./RecommitOrderWitness.html">RecommitOrderWitness &rarr;</a></div>
+</div>
+</body>
+</html>

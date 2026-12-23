@@ -1,0 +1,108 @@
+@import url("https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,500;1,600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap");
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: #ffffff;
+  color: #111111;
+  font: 18px / 1.65 "Crimson Pro", Georgia, serif;
+  font-weight: 400;
+}
+.page-wrapper { max-width: 780px; margin: 0 auto; padding: 0 24px 80px; }
+.page-wrapper.wide { max-width: 920px; }
+
+a { color: #1772d0; text-decoration: none; }
+a:hover, a:focus { color: #f09228; text-decoration: underline; }
+
+.page-header { text-align: center; padding: 56px 0 24px; }
+.page-header h1 { font-size: clamp(1.8rem, 4.5vw, 2.4rem); font-weight: 600; line-height: 1.22; margin: 0 0 16px; color: #111111; }
+.page-header h1 .accent { color: red; }
+.author-note { font-size: 1rem; color: #555555; margin: 0 0 18px; font-style: italic; text-align: center; }
+
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 8px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 20px; border-radius: 24px;
+  font: 600 0.88rem "Crimson Pro", serif; letter-spacing: 0.02em;
+  border: 1.5px solid #111111; background: #111111; color: #ffffff;
+  cursor: pointer; text-decoration: none;
+  transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+.btn:hover, .btn:focus { background: #f09228; border-color: #f09228; color: #ffffff; text-decoration: none; }
+.btn-outline { background: #ffffff; color: #111111; }
+.btn-outline:hover, .btn-outline:focus { background: #f09228; border-color: #f09228; color: #ffffff; }
+
+h2 { font-size: 1.6rem; font-weight: 600; margin: 40px 0 14px; color: #111111; text-align: center; }
+h3 { font-size: 1.25rem; font-weight: 600; margin: 30px 0 10px; color: #222222; }
+p { margin: 20px 0 14px; text-align: justify; }
+
+code {
+  font-family: "Ubuntu Mono", "Courier New", monospace;
+  font-size: 0.88em; background: #f3f4f6; padding: 1px 5px;
+  border-radius: 3px; color: #c0392b;
+}
+
+/* module index tables */
+.table-wrap { overflow-x: auto; margin: 0 0 20px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+thead th { background: #f3f4f6; font-weight: 600; text-align: left; padding: 10px 14px; border-bottom: 2px solid #d1d5db; }
+tbody td { padding: 9px 14px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:nth-child(even) { background: #f9fafb; }
+td.modcell { font-family: "Ubuntu Mono", monospace; font-size: 0.85rem; white-space: nowrap; }
+td.linecell { text-align: right; color: #666666; font-family: "Ubuntu Mono", monospace; font-size: 0.82rem; }
+
+.fineprint { font-size: 0.88rem; color: #666666; margin-top: 48px; border-top: 1px solid #e5e7eb; padding-top: 18px; }
+
+/* module pages */
+.modnav {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 28px 0 18px; font-family: "Ubuntu Mono", monospace; font-size: 0.82rem;
+}
+.modnav a { color: #1772d0; }
+.modtitle {
+  font-family: "Ubuntu Mono", monospace; font-size: 1.3rem; font-weight: 700;
+  margin: 0 0 4px; color: #111111;
+}
+.moddesc { color: #555555; font-size: 1rem; margin: 0 0 22px; text-align: left; font-style: italic; }
+
+/* highlighted proof code */
+.proofcode {
+  background: #fafafa; border: 1px solid #e5e7eb; border-radius: 8px;
+  font-family: "Ubuntu Mono", monospace; font-size: 0.84rem; line-height: 1.6;
+  overflow-x: auto; margin: 0 0 24px;
+}
+.proofcodetable { border-collapse: collapse; width: auto; }
+.proofcodetable td { padding: 0; border: none; vertical-align: top; }
+.proofcode .linenos {
+  padding: 14px 0 14px 14px; color: #aaaaaa; text-align: right;
+  border-right: 1px solid #e5e7eb; background: #f3f4f6;
+  user-select: none; font-size: 0.78rem;
+}
+.proofcode .linenos pre { margin: 0; background: none; border: none; padding: 0; font: inherit; color: inherit; }
+.proofcode td.code { padding: 14px 18px; }
+.proofcode pre { margin: 0; background: none; border: none; padding: 0; font: inherit; color: #111111; }
+
+/* token palette, restrained academic */
+.proofcode .k, .proofcode .kn, .proofcode .kd { color: #111111; font-weight: 700; }
+.proofcode .bp { color: #8a4b08; font-weight: 700; }
+.proofcode .c, .proofcode .c1, .proofcode .cm { color: #6b7280; font-style: italic; }
+.proofcode .sd { color: #4b5563; }
+.proofcode .s, .proofcode .s1, .proofcode .s2 { color: #7a3e9d; }
+.proofcode .mi, .proofcode .mf, .proofcode .m { color: #1772d0; }
+.proofcode .o, .proofcode .ow { color: #333333; }
+.proofcode .n, .proofcode .nf, .proofcode .nc, .proofcode .nn { color: #111111; }
+.proofcode .w { color: transparent; }
+.proofcode .err { border: none; color: inherit; background: none; }
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .proofcode { font-size: 0.76rem; }
+}
+
+.graphwrap { max-width: 1060px; margin: 24px auto 8px; }
+.page-wrapper .graphwrap { margin-left: -140px; margin-right: -140px; }
+@media (max-width: 1060px) { .page-wrapper .graphwrap { margin-left: 0; margin-right: 0; } }

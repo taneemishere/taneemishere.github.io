@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateverify.Conformance.RecommitOrderWitness · GateVerify proof artifact</title>
+<meta name="description" content="Ledger replay reconstructs the committed set in a different order than live admission">
+<link rel="stylesheet" href="./proof.css">
+</head>
+<body>
+<div class="page-wrapper wide">
+<div class="modnav"><a href="./StrictLedgerWitness.html">&larr; StrictLedgerWitness</a><a href="./index.html">all modules</a><a href="./ScopeG0Witness.html">ScopeG0Witness &rarr;</a></div>
+<h1 class="modtitle">Gateverify.Conformance.RecommitOrderWitness</h1>
+<p class="moddesc">Ledger replay reconstructs the committed set in a different order than live admission</p>
+<div class="proofcode"><table class="proofcodetable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal"> 1</span>
+<span class="normal"> 2</span>
+<span class="normal"> 3</span>
+<span class="normal"> 4</span>
+<span class="normal"> 5</span>
+<span class="normal"> 6</span>
+<span class="normal"> 7</span>
+<span class="normal"> 8</span>
+<span class="normal"> 9</span>
+<span class="normal">10</span>
+<span class="normal">11</span>
+<span class="normal">12</span>
+<span class="normal">13</span>
+<span class="normal">14</span>
+<span class="normal">15</span>
+<span class="normal">16</span>
+<span class="normal">17</span>
+<span class="normal">18</span>
+<span class="normal">19</span>
+<span class="normal">20</span>
+<span class="normal">21</span>
+<span class="normal">22</span>
+<span class="normal">23</span>
+<span class="normal">24</span>
+<span class="normal">25</span>
+<span class="normal">26</span>
+<span class="normal">27</span>
+<span class="normal">28</span>
+<span class="normal">29</span>
+<span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span>
+<span class="normal">38</span>
+<span class="normal">39</span>
+<span class="normal">40</span>
+<span class="normal">41</span>
+<span class="normal">42</span>
+<span class="normal">43</span>
+<span class="normal">44</span>
+<span class="normal">45</span>
+<span class="normal">46</span>
+<span class="normal">47</span>
+<span class="normal">48</span>
+<span class="normal">49</span>
+<span class="normal">50</span>
+<span class="normal">51</span>
+<span class="normal">52</span>
+<span class="normal">53</span>
+<span class="normal">54</span>
+<span class="normal">55</span>
+<span class="normal">56</span>
+<span class="normal">57</span>
+<span class="normal">58</span>
+<span class="normal">59</span>
+<span class="normal">60</span>
+<span class="normal">61</span>
+<span class="normal">62</span>
+<span class="normal">63</span>
+<span class="normal">64</span>
+<span class="normal">65</span>
+<span class="normal">66</span>
+<span class="normal">67</span>
+<span class="normal">68</span>
+<span class="normal">69</span>
+<span class="normal">70</span>
+<span class="normal">71</span>
+<span class="normal">72</span>
+<span class="normal">73</span>
+<span class="normal">74</span>
+<span class="normal">75</span>
+<span class="normal">76</span>
+<span class="normal">77</span>
+<span class="normal">78</span>
+<span class="normal">79</span>
+<span class="normal">80</span></pre></div></td><td class="code"><div><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="n">Gateverify</span><span class="bp">.</span><span class="n">Spec</span><span class="bp">.</span><span class="n">Pipeline</span>
+
+<span class="c">/-</span><span class="cm">!</span>
+<span class="cm"># The recommit-ordering divergence — spec side of the witness</span>
+
+<span class="cm">Divergence confirmed by execution (transcript:</span>
+<span class="cm">`conformance/recommit_order_transcript.json`, driver:</span>
+<span class="cm">`conformance/run_recommit_order_witness.py`).</span>
+
+<span class="cm">The two reconstruction semantics for the committed set, both in the</span>
+<span class="cm">vendored source:</span>
+
+<span class="cm">- **Live admission** (`_admit_committed`): dedupe-then-append — a</span>
+<span class="cm">  recommitted artifact moves to the end. This is exactly what the</span>
+<span class="cm">  pipeline spec's `step` models.</span>
+<span class="cm">- **Ledger replay** (`committed_from_ledger`): an id's position is</span>
+<span class="cm">  recorded at its first occurrence; revocation pops the membership dict</span>
+<span class="cm">  but not the order list — so a recommitted id is *appended again*,</span>
+<span class="cm">  producing the id **twice** in the rebuilt list: not merely a wrong</span>
+<span class="cm">  order but a duplicate live entry, with consequences for lifecycle pair</span>
+<span class="cm">  enumeration and artifact counts.</span>
+
+<span class="cm">The exact spec models both reconstructions below and kernel-verifies the</span>
+<span class="cm">divergence on the witness event sequence.</span>
+<span class="cm">-/</span>
+
+<span class="kn">namespace</span><span class="w"> </span><span class="n">Gateverify</span>
+
+<span class="sd">/-- Live reconstruction: dedupe-then-append on commit, remove on revoke —</span>
+<span class="sd">the semantics of `_admit_committed`/`_revoke`, identical to the pipeline</span>
+<span class="sd">spec's `step`. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">liveApply</span><span class="w"> </span><span class="o">(</span><span class="n">committed</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">String</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="bp">×</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">String</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="o">,</span><span class="w"> </span><span class="n">true</span><span class="o">)</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">committed</span><span class="bp">.</span><span class="n">filter</span><span class="w"> </span><span class="o">(</span><span class="bp">·</span><span class="w"> </span><span class="bp">!=</span><span class="w"> </span><span class="n">a</span><span class="o">)</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">a</span><span class="o">]</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="o">,</span><span class="w"> </span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="n">committed</span><span class="bp">.</span><span class="n">filter</span><span class="w"> </span><span class="o">(</span><span class="bp">·</span><span class="w"> </span><span class="bp">!=</span><span class="w"> </span><span class="n">a</span><span class="o">)</span>
+
+<span class="sd">/-- Replay reconstruction per `committed_from_ledger`: membership in a</span>
+<span class="sd">dict, positions in an order list. Commit: if the id is not currently a</span>
+<span class="sd">member, append its position again (even if it appeared before); revoke:</span>
+<span class="sd">drop membership, leave the order list untouched. The rebuilt list is the</span>
+<span class="sd">order list filtered by current membership — duplicates survive. -/</span>
+<span class="kn">structure</span><span class="w"> </span><span class="n">ReplayState</span><span class="w"> </span><span class="kn">where</span>
+<span class="w">  </span><span class="n">order</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">String</span>
+<span class="w">  </span><span class="n">members</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">String</span>
+
+<span class="kn">def</span><span class="w"> </span><span class="n">replayApply</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ReplayState</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="bp">×</span><span class="w"> </span><span class="n">Bool</span><span class="w"> </span><span class="bp">→</span><span class="w"> </span><span class="n">ReplayState</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="o">,</span><span class="w"> </span><span class="n">true</span><span class="o">)</span><span class="w"> </span><span class="bp">=&gt;</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="bp">∈</span><span class="w"> </span><span class="n">st</span><span class="bp">.</span><span class="n">members</span>
+<span class="w">      </span><span class="k">then</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="n">members</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">st</span><span class="bp">.</span><span class="n">members</span><span class="bp">.</span><span class="n">filter</span><span class="w"> </span><span class="o">(</span><span class="bp">·</span><span class="w"> </span><span class="bp">!=</span><span class="w"> </span><span class="n">a</span><span class="o">)</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="w"> </span><span class="o">}</span>
+<span class="w">      </span><span class="k">else</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">st</span><span class="bp">.</span><span class="n">order</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">a</span><span class="o">],</span><span class="w"> </span><span class="n">members</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">st</span><span class="bp">.</span><span class="n">members</span><span class="w"> </span><span class="bp">++</span><span class="w"> </span><span class="o">[</span><span class="n">a</span><span class="o">]</span><span class="w"> </span><span class="o">}</span>
+<span class="w">  </span><span class="bp">|</span><span class="w"> </span><span class="o">(</span><span class="n">a</span><span class="o">,</span><span class="w"> </span><span class="n">false</span><span class="o">)</span><span class="w"> </span><span class="bp">=&gt;</span><span class="w"> </span><span class="o">{</span><span class="w"> </span><span class="n">st</span><span class="w"> </span><span class="k">with</span><span class="w"> </span><span class="n">members</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">st</span><span class="bp">.</span><span class="n">members</span><span class="bp">.</span><span class="n">filter</span><span class="w"> </span><span class="o">(</span><span class="bp">·</span><span class="w"> </span><span class="bp">!=</span><span class="w"> </span><span class="n">a</span><span class="o">)</span><span class="w"> </span><span class="o">}</span>
+
+<span class="kn">def</span><span class="w"> </span><span class="n">replayRebuild</span><span class="w"> </span><span class="o">(</span><span class="n">st</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">ReplayState</span><span class="o">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="n">st</span><span class="bp">.</span><span class="n">order</span><span class="bp">.</span><span class="n">filter</span><span class="w"> </span><span class="o">(</span><span class="bp">·</span><span class="w"> </span><span class="bp">∈</span><span class="w"> </span><span class="n">st</span><span class="bp">.</span><span class="n">members</span><span class="o">)</span>
+
+<span class="sd">/-- The witness event sequence: commit A, commit B, revoke A, commit A. -/</span>
+<span class="kn">def</span><span class="w"> </span><span class="n">witnessEvents</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">List</span><span class="w"> </span><span class="o">(</span><span class="n">String</span><span class="w"> </span><span class="bp">×</span><span class="w"> </span><span class="n">Bool</span><span class="o">)</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="o">[(</span><span class="s2">"A"</span><span class="o">,</span><span class="w"> </span><span class="n">true</span><span class="o">),</span><span class="w"> </span><span class="o">(</span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="n">true</span><span class="o">),</span><span class="w"> </span><span class="o">(</span><span class="s2">"A"</span><span class="o">,</span><span class="w"> </span><span class="n">false</span><span class="o">),</span><span class="w"> </span><span class="o">(</span><span class="s2">"A"</span><span class="o">,</span><span class="w"> </span><span class="n">true</span><span class="o">)]</span>
+
+<span class="sd">/-- **Live order is `B, A`** — the recommitted artifact at the end,</span>
+<span class="sd">kernel-verified. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_live</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">witnessEvents</span><span class="bp">.</span><span class="n">foldl</span><span class="w"> </span><span class="n">liveApply</span><span class="w"> </span><span class="o">[]</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="o">[</span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="s2">"A"</span><span class="o">]</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">rfl</span>
+
+<span class="sd">/-- **Replay yields `A, B, A`** — the recommitted artifact duplicated:</span>
+<span class="sd">once at its original position (the order list never drops it), once at</span>
+<span class="sd">the end (re-appended because revocation had popped membership).</span>
+<span class="sd">Kernel-verified computation of the exact divergence the transcript</span>
+<span class="sd">executes. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_replay</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">replayRebuild</span><span class="w"> </span><span class="o">(</span><span class="n">witnessEvents</span><span class="bp">.</span><span class="n">foldl</span><span class="w"> </span><span class="n">replayApply</span><span class="w"> </span><span class="bp">⟨</span><span class="o">[],</span><span class="w"> </span><span class="o">[]</span><span class="bp">⟩</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="o">[</span><span class="s2">"A"</span><span class="o">,</span><span class="w"> </span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="s2">"A"</span><span class="o">]</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="n">rfl</span>
+
+<span class="sd">/-- The two reconstructions of the same events diverge — in multiplicity,</span>
+<span class="sd">not merely in order. -/</span>
+<span class="kn">theorem</span><span class="w"> </span><span class="n">witness_order_divergence</span><span class="w"> </span><span class="o">:</span>
+<span class="w">    </span><span class="n">witnessEvents</span><span class="bp">.</span><span class="n">foldl</span><span class="w"> </span><span class="n">liveApply</span><span class="w"> </span><span class="o">[]</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="o">[</span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="s2">"A"</span><span class="o">]</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">    </span><span class="n">replayRebuild</span><span class="w"> </span><span class="o">(</span><span class="n">witnessEvents</span><span class="bp">.</span><span class="n">foldl</span><span class="w"> </span><span class="n">replayApply</span><span class="w"> </span><span class="bp">⟨</span><span class="o">[],</span><span class="w"> </span><span class="o">[]</span><span class="bp">⟩</span><span class="o">)</span><span class="w"> </span><span class="bp">=</span><span class="w"> </span><span class="o">[</span><span class="s2">"A"</span><span class="o">,</span><span class="w"> </span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="s2">"A"</span><span class="o">]</span><span class="w"> </span><span class="bp">∧</span>
+<span class="w">    </span><span class="o">[</span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="s2">"A"</span><span class="o">]</span><span class="w"> </span><span class="bp">≠</span><span class="w"> </span><span class="o">[</span><span class="s2">"A"</span><span class="o">,</span><span class="w"> </span><span class="s2">"B"</span><span class="o">,</span><span class="w"> </span><span class="s2">"A"</span><span class="o">]</span><span class="w"> </span><span class="o">:=</span>
+<span class="w">  </span><span class="bp">⟨</span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="n">rfl</span><span class="o">,</span><span class="w"> </span><span class="k">by</span><span class="w"> </span><span class="n">simp</span><span class="bp">⟩</span>
+
+<span class="kn">end</span><span class="w"> </span><span class="n">Gateverify</span>
+</pre></div></td></tr></table></div>
+
+<div class="modnav"><a href="./StrictLedgerWitness.html">&larr; StrictLedgerWitness</a><a href="./index.html">all modules</a><a href="./ScopeG0Witness.html">ScopeG0Witness &rarr;</a></div>
+</div>
+</body>
+</html>
