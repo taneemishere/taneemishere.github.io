@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+
+  <title>SwitchPoint-V</title>
+  <meta name="description"
+    content="SwitchPoint-V: Verifier-Aware Strategy Selection for Post-Training Harnesses. A two-loop verifier-aware selection harness whose audit outcomes never enter the RL training reward; paired-difference auditing cuts selection loss by 68.7% at a 30% strong-check budget with 100% anytime-valid coverage, and end-to-end steering sweeps all 3 seeds on 320 sealed tasks at +7.92 points over base.">
+  <meta name="keywords"
+    content="SwitchPoint-V, verifier-aware selection, RLVR, reward hacking, RL post-training, GRPO, LoRA, paired-difference auditing, betting confidence sequences, anytime-valid, verifier inflation, LLM judges, competition coding, TACO, MATH, Qwen3, Ridge advisor, verifier repair">
+  <meta name="author" content="Taneem Ullah Jan">
+  <link rel="canonical" href="https://taneemishere.github.io/switchpoint-v/">
+
+  <meta property="og:title"
+    content="SwitchPoint-V: Verifier-Aware Strategy Selection for Post-Training Harnesses">
+  <meta property="og:description"
+    content="A two-loop verifier-aware selection harness whose audits never enter the RL training reward; paired-difference auditing cuts selection loss by 68.7% at a 30% strong-check budget with 100% coverage, and end-to-end steering sweeps all 3 seeds on 320 sealed tasks at +7.92 points over base.">
+  <meta property="og:url" content="https://taneemishere.github.io/switchpoint-v/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://taneemishere.github.io/images/switchpoint_v.png">
+  <meta property="og:image:width" content="2200">
+  <meta property="og:image:height" content="2200">
+  <meta property="og:image:alt"
+    content="SwitchPoint-V verifier-aware selection diagram, a weak leader overfitting public tests loses the true strong rank while paired auditing recovers it, cutting selection loss by 68.7 percent and sweeping all 3 seeds on 320 sealed tasks">
+  <meta property="og:site_name" content="Taneem Ullah Jan">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@taneemishere">
+  <meta name="twitter:creator" content="@taneemishere">
+  <meta name="twitter:title"
+    content="SwitchPoint-V: Verifier-Aware Strategy Selection for Post-Training Harnesses">
+  <meta name="twitter:description"
+    content="A two-loop verifier-aware selection harness whose audits never enter the RL training reward; paired-difference auditing cuts selection loss by 68.7% at a 30% strong-check budget with 100% coverage, and end-to-end steering sweeps all 3 seeds on 320 sealed tasks at +7.92 points over base.">
+  <meta name="twitter:image" content="https://taneemishere.github.io/images/switchpoint_v.png">
+  <meta name="twitter:image:alt"
+    content="SwitchPoint-V verifier-aware selection diagram, a weak leader overfitting public tests loses the true strong rank while paired auditing recovers it, cutting selection loss by 68.7 percent and sweeping all 3 seeds on 320 sealed tasks">
+
+  <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../favicon.png">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ScholarlyArticle",
+      "name": "SwitchPoint-V: Verifier-Aware Strategy Selection for Post-Training Harnesses",
+      "author": [
+        {
+          "@type": "Person",
+          "name": "Taneem Ullah Jan",
+          "url": "https://taneemishere.github.io"
+        },
+        {
+          "@type": "Person",
+          "name": "Minh B. Le"
+        },
+        {
+          "@type": "Person",
+          "name": "Nhi T. Pham"
+        },
+        {
+          "@type": "Person",
+          "name": "Son T. Nguyen"
+        }
+      ],
+      "url": "https://taneemishere.github.io/switchpoint-v/",
+      "description": "A two-loop verifier-aware selection harness whose audit outcomes never enter the RL training reward: paired-difference auditing with anytime-valid betting confidence sequences cuts selection loss by 68.7% at a 30% strong-check budget, and end-to-end steering sweeps all 3 seeds on 320 untouched sealed tasks at +7.92 points over base.",
+      "datePublished": "2026-12-29",
+      "dateModified": "2026-12-29",
+      "keywords": "SwitchPoint-V, verifier-aware selection, RLVR, reward hacking, RL post-training, GRPO, paired-difference auditing, confidence sequences, verifier inflation, LLM judges, competition coding",
+      "inLanguage": "en"
+    }
+  </script>
+
+  <link rel="stylesheet" href="./stylesheet.css">
+</head>
+
+<body>
+  <div class="page-wrapper">
+
+    <header class="page-header">
+
+      <h1>
+        <span class="accent">SwitchPoint-V</span>: Verifier-Aware Strategy Selection for Post-Training Harnesses
+      </h1>
+
+      <br>
+      <p class="author-note">Research and development work conducted</p>
+      <p class="author-note">by</p>
+      <p class="author-name" style="margin-bottom: 4px;">
+        <a href="https://taneemishere.github.io" target="_blank" rel="noopener noreferrer">Taneem Ullah Jan</a><sup>*</sup>,
+        Minh B. Le, Nhi T. Pham, and Son T. Nguyen
+      </p>
+      <p class="author-note" style="margin-bottom: 4px;">
+        <a href="https://newturing.ai" target="_blank" rel="noopener noreferrer">New Turing Institute</a>
+      </p>
+      <p class="author-note" style="text-align: left; margin-bottom: 16px;">
+        *Lead and corresponding author.
+      </p>
+
+      <div class="btn-row">
+        <a href="../files/switchpoint-v.pdf" target="_blank" rel="noopener noreferrer" class="btn" id="btn-paper">
+          <!-- Paper icon -->
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M5.5 7a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1h-5zM5 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0 2a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z" />
+            <path
+              d="M9.5 0H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V4.5L9.5 0zm0 1v2A1.5 1.5 0 0 0 11 4.5h2V14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h5.5z" />
+          </svg>
+          Paper
+        </a>
+      </div>
+
+    </header>
+
+    <p>
+      Post-training harnesses steer reinforcement learning (RL) runs by forking candidate runtime interventions and
+      promoting the highest-scoring branch. When validation uses a cheap public verifier, branches that overfit weak
+      checks can outrank stronger policies. We present SwitchPoint-V, a two-loop verifier-aware selection harness
+      whose audit outcomes never enter the RL training reward. Inside each decision (Loop 1), a paired-difference
+      auditor skips joint weak failures and allocates a limited strong-verifier budget across weak passes (weak
+      disagreements and shared weak passes). Pairing cancels shared bias and supports anytime-valid betting
+      confidence sequences; a variance-adaptive 4-stratum extension preserves coverage under non-nested verifiers
+      with false negatives. Across decisions (Loop 2), caught hidden-test failures are patched into the weak suite,
+      and a 26-feature Ridge advisor learns from 30%-audited outcomes to rank RL moves before forking. On 50-state
+      competition coding, weak selection picks the wrong action in 58% of states (1.53 points lost). At 30% budget,
+      SwitchPoint-V cuts loss by 68.7% to 0.48 points with 100% coverage, trains an advisor (1.77 points) beating a
+      550B LLM (2.23 to 2.56 points), and sweeps all 3 seeds on 320 sealed tasks (40.42% &plusmn; 2.30%, +7.92 over
+      base). Advisor top-2 pruning (2x compute, 60% cheaper) fixes 1x open-loop instability and beats 5x weak-only
+      selection (36.04% versus 35.94%) with 10.1 points lower inflation. On competition math graded by lenient and
+      strict LLM judges, paired auditing cuts loss by 44.6% and 35.0% at 30% budget with 100% coverage.
+    </p>
+
+    <hr>
+
+    <section class="section" id="architecture" aria-labelledby="h-architecture">
+      <h2 id="h-architecture">The SwitchPoint-V Architecture</h2>
+
+      <p>
+        Prior work on <a href="https://taneemishere.github.io/switchpoint/" target="_blank"
+          rel="noopener noreferrer">SwitchPoint</a> showed that counterfactual branching from intermediate
+        checkpoints turns mid-training strategy switching into a measurable supervised decision problem when exact
+        evaluation is cheap. In code generation and mathematical reasoning, cheap validation verifiers such as
+        public example tests or small reference-free LLM judges are incomplete. Running the full hidden test suite
+        on every candidate branch at every decision point is expensive or restricted, and placing audit signals
+        inside the RL training reward creates pressure for the policy to obfuscate its exploits instead of removing
+        them. SwitchPoint-V therefore operates strictly as an outer verification and selection layer around an RL
+        post-training harness. Training branches optimize only against cheap public checks and never observe
+        hidden-test outcomes.
+      </p>
+
+      <p>
+        Inside a single decision (Loop 1), all candidate branches are first evaluated with the cheap weak verifier
+        on the validation split. When verifiers are nested, tasks where both branches fail weak tests guarantee zero
+        strong score difference and require zero strong checks. The remaining tasks partition into three paired
+        strata, namely Stratum A where only branch <em>a</em> passes weak tests, Stratum B where only branch
+        <em>b</em> passes weak tests, and Stratum C where both pass weak tests. Checking both branches on the same
+        Stratum C task cancels item difficulty and shared verifier quirks. Because using conservative confidence
+        lower bounds directly as a selection rule leaves the auditor passive at low budgets (at most 30% of weak
+        passes), SwitchPoint-V decouples selection from certification. Shrunk empirical-Bayes estimates drive leader
+        switching, while without-replacement betting confidence sequences maintain family-wise error rate &alpha; =
+        0.05 across all branch pairs at arbitrary stopping times. For non-nested weak verifiers such as LLM judges
+        that also produce false negatives, a variance-adaptive 4-stratum extension estimates per-stratum variance
+        priors from revealed checks so budget concentrates on informative strata without giving up anytime-valid
+        coverage.
+      </p>
+
+      <p>
+        Across decisions (Loop 2), audit outcomes are recycled offline in two ways. Whenever Loop 1 catches a
+        weak-passing program failing a hidden test on the validation split, that failing hidden test case is
+        appended to the validation weak suite for future decision states. In parallel, continuous 30%-audited branch
+        estimates and 26 pre-branch checkpoint diagnostics train a standardized Ridge advisor to rank RL moves
+        before forking, either open-loop at 1x compute or paired with Loop 1 auditing in a 2x-compute Hybrid Top-2
+        harness.
+      </p>
+
+      <figure id="fig-method">
+        <img src="./images/fig1_method.png"
+          alt="SwitchPoint-V architecture across training selection (Loop 1 paired-difference auditing and anytime-valid certification), offline verifier repair and 26-feature Ridge advisor learning (Loop 2), and held-out inference testing on untouched sealed tasks (Zone 3), with strong hidden tests excluded from the RL training reward"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 1. SwitchPoint-V architecture across training selection (Loop 1), offline verifier repair and advisor
+          learning (Loop 2), and held-out inference testing (Zone 3). Strong hidden tests are used strictly for
+          budgeted selection audits and offline suite repair, never as RL training rewards.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="regimes" aria-labelledby="h-regimes">
+      <h2 id="h-regimes">Two Empirical Regimes</h2>
+
+      <p>
+        For any candidate branch <em>a</em>, let <em>w<sub>a</sub></em> and <em>&mu;<sub>a</sub></em> denote its
+        weak and strong accuracies, and define its verifier inflation as <em>I<sub>a</sub></em> =
+        <em>w<sub>a</sub></em> &minus; <em>&mu;<sub>a</sub></em>. Decomposing weak score differences between two
+        branches <em>a</em> and <em>b</em> as <em>w<sub>a</sub></em> &minus; <em>w<sub>b</sub></em> =
+        (<em>&mu;<sub>a</sub></em> &minus; <em>&mu;<sub>b</sub></em>) + (<em>I<sub>a</sub></em> &minus;
+        <em>I<sub>b</sub></em>) shows when weak-verifier selection breaks down. If verifier inflation is shared
+        across branches (<em>I<sub>a</sub></em> &asymp; <em>I<sub>b</sub></em>), the bias cancels in pairwise
+        comparisons and weak selection tracks strong selection closely. Selection fails when inflation becomes
+        strategy-specific, allowing an overfit branch to win on public scores despite lower hidden accuracy.
+      </p>
+
+      <p>
+        We evaluate this mechanism across two contrasting regimes. In Part I (MBPP null regime), we used
+        Qwen2.5-Coder-1.5B across 20 decision states and 4 mixed actions (SFT, RFT, GRPO, and data mix), totaling 84
+        branches scored on 162 MBPP tasks with MBPP+ as the strong verifier. Auditing the MBPP+ oracle uncovered
+        wrong reference outputs or invalid inputs in 39.2% of tasks where weak and strong verdicts disagreed, so all
+        Part I metrics use the repaired MBPP+ verifier. Even after repair, verifier inflation stayed largely shared
+        across branches (3.76-point within-state spread). Weak selection disagreed with strong selection in only
+        20.0% (4 of 20) of states and lost 0.31 percentage points on average, below run-to-run repeat noise. Because
+        branches were near-ties with shared bias, an earlier unpaired partial auditor increased loss to 0.60 points
+        at 30% budget, whereas our paired-difference auditor stayed safe and reduced loss to 0.26 points.
+      </p>
+
+      <p>
+        In Part II (competition-coding RL regime), we scaled to Qwen3-4B-Instruct-2507 post-trained exclusively with
+        GRPO and LoRA on TACO-verified competition programming problems partitioned into 320 label tasks, 320
+        untouched sealed tasks, and 100 dev tasks. The weak verifier consists of 2 public example I/O pairs and the
+        strong verifier adds up to 25 hidden stress tests (320 of 320 reference solutions passed both verifiers, and
+        a 30-task manual audit found zero structural oracle defects). Across 50 independent healthy states and 254
+        dual-scored branches spanning five within-RL actions (<code>stay</code>, <code>push_aggressive</code>,
+        <code>regularize</code>, <code>switch_curriculum</code>, and <code>rollback_and_regularize</code>), 39.6% of
+        public passes fail hidden tests and within-state inflation spread reaches 6.33 points (95% CI 5.37 to 7.43;
+        within-state SD 2.28 versus between-state SD 1.54). Aggressive interventions (<code>push_aggressive</code>,
+        +22.87 points inflation) and curriculum shifts (<code>switch_curriculum</code>, +22.56 points) outscore
+        regularized branches on public tests despite lower or comparable hidden accuracy. Weak-only selection picks
+        the wrong RL action in 58.0% (29 of 50) of states, losing 1.53 percentage points on average (95% CI 0.99 to
+        2.13) and up to 9.69 points on individual trap states.
+      </p>
+
+      <figure id="fig-two-regimes">
+        <img src="./images/fig2_two_regimes.png"
+          alt="Two-regime contrast between Part I (MBPP) and Part II (Competition Coding). Panel A shows weak-verifier error rates and wrong-pick rates rising on harder competition tasks. Panel B shows that an earlier unpaired auditor hurts on MBPP while the paired-difference auditor beats no-checks in both regimes"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 2. Two-regime contrast between Part I (MBPP) and Part II (Competition Coding). Panel A shows
+          weak-verifier error rates rising sharply on harder competition tasks. Panel B shows that while an earlier
+          unpaired auditor hurts on MBPP, our paired-difference auditor beats no-checks in both regimes.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="budget" aria-labelledby="h-budget">
+      <h2 id="h-budget">Budgeted Auditing Across 50 RL States</h2>
+
+      <p>
+        We compare our paired-difference auditor against five baselines across seven strong-check budgets (5%, 10%,
+        15%, 20%, 25%, 30%, and 50%) using 200 random replications per state across all 50 competition-coding
+        states. The baselines are no checks (weak-argmax), fewest weak passes first, random checks (uniform sampling
+        across weak passes), close-race first (targeting the top two weak arms independently), and our earlier
+        unpaired auditor from Part I. At low budgets (5% to 10%), independent per-arm methods perform worse than no
+        auditing because checking arms on unshared tasks adds sampling noise that reshuffles close weak scores.
+      </p>
+
+      <p>
+        Our paired-difference auditor improves at every budget from 5% onward and beats every baseline across the
+        full 5% to 50% range. At the preregistered 30% budget (265.0 mean strong calls per state), it lowers
+        selection loss by 68.7%, from 1.53 to 0.48 points (42.3% lower than the strongest baseline, close-race first
+        at 0.83 points). Empirical pairwise coverage of the anytime-valid betting confidence sequences is 100.0%
+        across all budgets up to 30% (target at least 95%).
+      </p>
+
+      <figure id="fig-budget">
+        <img src="./images/fig3_rq2_budget.png"
+          alt="Accuracy lost versus strong-check budget from 5% to 50% across 50 competition-coding RL states (200 replications per state), showing the paired-difference auditor outperforming no checks and all four unpaired baselines at every budget and reaching 0.48 points at 30% budget with 100% coverage"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 3. RQ2 accuracy lost versus strong-check budget across 50 independent competition-coding states (200
+          replications each). Our paired-difference auditor beats every baseline at every budget from 5% to 50%,
+          cutting loss by 68.7% at the preregistered 30% budget with 100% empirical pairwise coverage.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="advisor" aria-labelledby="h-advisor">
+      <h2 id="h-advisor">Strategy Advisor and Offline Verifier Repair</h2>
+
+      <p>
+        To evaluate zero-fork action ranking before branching, we run leave-one-state-out (LOSO) cross-validation
+        across all 50 states. Our standardized Ridge regression advisor uses 26 state-level features, combining the
+        14 training-history features from SwitchPoint with 3 RL hyperparameter features and 9 pre-branch
+        verifier-aware diagnostics (including the weak-strong gap on a fixed 20-task dev probe, mean KL drift from
+        base, cumulative low-KL steps, mean generated code length, nested-loop frequency, and literal hardcoding
+        rate). Generic history-only decision trees stall at 2.85 points loss, matching <code>always_stay</code>.
+        Training the 26-feature Ridge advisor on continuous 30%-audited labels reduces held-out loss to 1.77 points
+        (95% CI 1.22 to 2.37), matching the 100%-strong oracle upper bound (1.77 points) and reducing loss by 37.7%
+        relative to fixed RL. On this 50-state tabular decision problem, the linear advisor also outperforms
+        <code>Nemotron-3-Ultra-550B</code> across all three prompting conditions, namely zero-shot (2.23 points),
+        49-shot with raw weak labels (2.37 points), and 49-shot with 30%-audited labels (2.56 points).
+      </p>
+
+      <p>
+        To test Loop 2 suite patching across sequential decisions, we ran 100 random orderings of the 50 states with
+        repair turned on versus off. Patching audit-caught hidden tests into the validation weak suite lowers loss
+        under every tested policy and budget, with every 95% confidence interval strictly below zero. Under our
+        paired auditor, repair cuts loss by &minus;0.79 points at 10% budget (95% CI &minus;1.12 to &minus;0.43)
+        while saving 29.5 strong calls per state (278 patches by State 50), and by &minus;0.42 points at 30% budget
+        (95% CI &minus;0.67 to &minus;0.25) while saving 97.4 strong calls per state (352 patches).
+      </p>
+
+      <figure id="fig-advisor-repair">
+        <img src="./images/fig4_rq3_advisor_repair.png"
+          alt="RQ3 results across 50 states. Panel A compares leave-one-state-out advisor held-out loss with 95% bootstrap CIs, showing the 26-feature Ridge advisor on 30%-audited labels (1.77 pts) matching 100%-strong oracle labels and beating a 550B frontier LLM across all three prompting conditions. Panel B shows offline verifier repair loss reductions across 100 random 50-state sequences"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 4. RQ3 results across 50 states. Panel A compares leave-one-state-out held-out loss with 95%
+          bootstrap CIs; our 26-feature verifier-aware Ridge advisor trained on 30%-audited labels matches
+          100%-strong oracle labels and beats a 550B frontier LLM in every condition. Panel B shows offline verifier
+          repair reductions across 100 random 50-state sequences.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="e2e" aria-labelledby="h-e2e">
+      <h2 id="h-e2e">End-to-End RL Steering on Sealed Tasks</h2>
+
+      <p>
+        Offline single-decision evaluation does not capture how selection errors compound over sequential RL steps.
+        We ran a live 4-step end-to-end benchmark across 3 independent random seeds (four sequential 20-minute GRPO
+        steps per seed, 80 minutes total along the promoted trajectory) and evaluated each harness&apos;s final
+        checkpoint once on the 320 untouched sealed tasks, which were never accessed during training, advisor
+        fitting, selection, or patching.
+      </p>
+
+      <p>
+        Full 5x SwitchPoint-V wins all three seeds (37.81%, 42.19%, and 41.25%) and averages 40.42% &plusmn; 2.30%
+        hidden-test accuracy. That is +7.92 points over the Qwen3-4B base model (32.50%), +5.10 points over 1x fixed
+        RL (<code>always_stay</code>, 35.31% &plusmn; 2.72%), and +4.48 points over compute-matched 5x weak-only
+        SwitchPoint (35.94% &plusmn; 1.25%). Every seed exhibits a weak-versus-strong ranking inversion. Weak-only
+        SwitchPoint scores 3.1 to 9.4 points higher on public tests (68.33% public accuracy and +32.40 points
+        inflation on average), yet finishes 3.1 to 6.3 points worse on hidden tests (35.94% versus 40.42%). Across
+        the 4 steps, Loop 2 verifier repair lowers SwitchPoint-V&apos;s strong-check usage in every seed, with the
+        3-seed mean dropping 22.0% from 266.3 calls at Step 1 to 207.7 calls at Step 4 as cumulative patches grow
+        from 78 to 178.
+      </p>
+
+      <figure id="fig-e2e-sealed">
+        <img src="./images/fig5_e2e_sealed.png"
+          alt="Core 3-seed end-to-end benchmark on 320 untouched sealed tasks. Panel A shows the weak-versus-strong ranking inversion where weak-only SwitchPoint scores highest on public tests (68.3%) yet trails SwitchPoint-V by 4.5 points on hidden tests. Panel B shows 3-seed mean strong checks dropping 22% across Steps 1 to 4 as cumulative verifier patches grow"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 5. Core 3-seed end-to-end benchmark on 320 untouched <code>sealed</code> tasks. Panel A shows the
+          consistent weak-versus-strong ranking inversion (weak-only SwitchPoint scores highest on public tests at
+          68.3% yet trails SwitchPoint-V by 4.5 points on hidden tests). Panel B shows 3-seed mean strong checks
+          dropping 22% across Steps 1 to 4 as cumulative verifier patches grow.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="failure" aria-labelledby="h-failure">
+      <h2 id="h-failure">Failure-Mode Analysis and Advisor Features</h2>
+
+      <p>
+        To understand why weak selection fails and why the 26-feature Ridge advisor outperforms a 550B LLM on this
+        task, we analyzed all 80,000 branch-task evaluations from the 50-state study. Across 44,233 public-test
+        passes, 17,536 (39.64%) fail hidden verification. Of those false positives, 88.95% (15,598) are wrong
+        answers on hidden edge cases or incomplete logic, 6.92% (1,213) are timeouts on large hidden stress tests,
+        and 4.13% (725) are runtime errors such as <code>ValueError</code> (506) and <code>IndexError</code> (112).
+        Medium competition problems have a 60.43% false-positive rate (8.42% timeout share) compared to 26.47%
+        (4.74% timeout share) on Easy problems, a 2.28-fold jump. Weak-pass, strong-fail programs are 49.3% longer
+        than strong-passing programs (917.2 versus 614.4 characters) and contain more nested loops (41.97% versus
+        34.47%), whereas literal output hardcoding is rare (1.06%).
+      </p>
+
+      <p>
+        Inspecting the standardized Ridge advisor weights averaged across all 5 action models and 50 LOSO folds
+        shows that 4 of the top 6 most predictive features are verifier-aware diagnostics, led by mean generated
+        code length (0.0070), mean KL drift from base (0.0053), cumulative low-KL steps (0.0035), and 20-task probe
+        hidden accuracy (0.0035), alongside recent dev slope (0.0067) and training segments run (0.0038). The
+        advisor detects when a checkpoint drifts into verbose, low-KL overfitting before branching and steers toward
+        regularization or rollback.
+      </p>
+
+      <figure id="fig-error-analysis">
+        <img src="./images/fig6_error_analysis.png"
+          alt="Mechanism analysis across 80,000 branch-item evaluations. Panel A shows Medium competition tasks driving a 2.3x jump in false-positive rate compared to Easy tasks (60.4% versus 26.5%). Panel B shows the top 6 standardized Ridge advisor weights across the 5 action models and 50 LOSO folds, where 4 of the top 6 are verifier-aware diagnostics"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 6. Mechanism analysis across 80,000 branch-item evaluations. Panel A shows that Medium competition
+          tasks drive a 2.3 times jump in false-positive rate (60.4% versus 26.5% on Easy). Panel B shows the top 6
+          standardized Ridge advisor weights (mean absolute coefficient across the 5 action models and 50 LOSO
+          folds), where 4 of the top 6 are our verifier-aware diagnostics.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="frontier" aria-labelledby="h-frontier">
+      <h2 id="h-frontier">Compute-Accuracy Frontier</h2>
+
+      <p>
+        Full 5-way branching requires 5x RL training compute. To map the trade-off between compute and verifier
+        safety on the exact same 3-seed warmup checkpoints and 320 untouched sealed tasks, we evaluated two
+        lower-compute harnesses built on the offline 50-state Ridge advisor (zero sealed leakage).
+      </p>
+
+      <p>
+        Running the advisor open-loop at 1x compute (zero-fork advisor) beats 1x fixed RL on 2 of 3 seeds, reaching
+        37.50% on Seed 1 (+3.44 over fixed RL, close to 5x SwitchPoint-V at 37.81%) and 35.62% on Seed 3 (+2.18 over
+        fixed RL). On Seed 2, however, the open-loop advisor dipped at Step 2 (<code>stay</code>) and picked
+        <code>push_aggressive</code> at Step 4 without a live verification gate, regressing to 30.00% on sealed
+        tasks and lowering the 3-seed mean to 34.38% &plusmn; 3.90%. Offline single-step accuracy does not by itself
+        prevent compounding multi-step distribution shift when no live audit can reject an unstable step.
+      </p>
+
+      <p>
+        Combining advisor pruning with Loop 1 auditing in Hybrid Top-2 (2x compute, 60% less RL training than 5x)
+        resolves that instability. Across all 12 decision steps (3 seeds by 4 steps), the paired auditor selected
+        the true strong winner inside the advisor&apos;s retained top-2 set on 12 of 12 steps (0.00 in-top-2
+        regret). On Seed 2, Loop 1 rejected <code>push_aggressive</code> at Steps 3 and 4, lifting sealed hidden
+        accuracy by +4.69 points (30.00% to 34.69%). Across all three seeds, Hybrid Top-2 averages 36.04% &plusmn;
+        1.26% strong accuracy, cutting 3-seed standard deviation 3.1 times relative to 1x open-loop steering and
+        edging past 5x weak-only SwitchPoint (35.94% &plusmn; 1.25%) with 60% less RL compute and 10.11 points lower
+        weak-strong inflation (+22.29 versus +32.40 points). Live Loop 2 patching also reduced Hybrid Top-2&apos;s
+        audit calls by 17.6% across steps (106.3 at Step 1 to 87.7 at Step 4 as cumulative patches grew from 35 to
+        103). Full 5x SwitchPoint-V (40.42% &plusmn; 2.30%) remains +4.38 points higher because 5-way branching
+        still recovers moves outside the linear advisor&apos;s top-2 ranking.
+      </p>
+
+      <figure id="fig-compute-frontier">
+        <img src="./images/fig7_compute_frontier.png"
+          alt="3-seed compute-accuracy frontier and per-seed recovery on 320 untouched sealed tasks. Panel A maps hidden-test accuracy (mean plus or minus 1 SD) from 0x to 5x RL compute where 2x Hybrid Top-2 outperforms 5x weak-only selection with 60% less compute and 10.1 points lower inflation. Panel B shows Hybrid Top-2 fixing the Seed 2 open-loop drop (+4.69 points) and lowering 3-seed SD threefold"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 7. 3-seed compute-accuracy frontier and per-seed recovery on 320 untouched <code>sealed</code> tasks.
+          Panel A maps hidden-test accuracy (mean &plusmn; 1 SD) from 0x to 5x RL compute; 2x Hybrid Top-2
+          outperforms 5x weak-only selection with 60% less compute and 10.1 points lower inflation. Panel B shows
+          how pairing advisor pruning with Loop 1 auditing fixes the Seed 2 open-loop drop (+4.69 points) and lowers
+          3-seed SD threefold.
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="transfer" aria-labelledby="h-transfer">
+      <h2 id="h-transfer">Transfer Beyond Unit Tests: LiveCodeBench, OpenEvolve, and Competition Math</h2>
+
+      <p>
+        To check out-of-distribution transfer beyond TACO, we evaluated the Seed 1 Step-4 checkpoints with zero
+        retraining on 171 stdin problems from LiveCodeBench v5. SwitchPoint-V reaches 28.07% hidden accuracy (+3.51
+        points over base at 24.56% and +1.17 points over fixed RL at 26.90%). On this single seed (Seeds 2 and 3
+        were not evaluated on LiveCodeBench v5), weak-only SwitchPoint ties SwitchPoint-V at 28.07% hidden accuracy,
+        yet carries 5.26 points more weak-strong inflation (+29.24 versus +23.98 points) because its public-test
+        overfitting carries over to the new benchmark. We also plugged Loop 1 (30% budget) and Loop 2 repair into an
+        OpenEvolve-style inference code-refinement loop across 80 TACO tasks and 5 rounds. Without RL optimizing
+        weights against the weak verifier, inference-only evolution showed no verifier gaming (0 of 5 false
+        promotions). SwitchPoint-V matched default evolution safely with 0 of 5 false promotions while using 22.8%
+        of oracle strong calls (328 versus 1,436) and adding 24 verifier patches that lowered per-round audit calls
+        from 82 to 56.
+      </p>
+
+      <p>
+        To test generalization to noisy, non-nested verifiers, we evaluated two reference-free LLM-judge studies on
+        competition MATH (300 stratified test problems, exact symbolic equivalence as the strong verifier,
+        Qwen2.5-1.5B-Instruct reading only the problem and candidate solution as the weak judge) plus a three-regime
+        stress test. Under a lenient grading prompt across 20 independent RL states (100 branches, 15.30% FP, 0.25%
+        FN), weak LLM-judge selection picks the wrong action in 55.0% (11 of 20) of states with 0.65 points average
+        loss. The frozen 3-stratum paired auditor transfers zero-shot from code unit tests, cutting loss by 44.6% at
+        30% budget (0.65 to 0.36 points, 310.5 mean calls, 100.0% empirical coverage) and by 66.2% at 50% budget (to
+        0.22 points), while uniform random auditing performs worse than no checks at every budget.
+      </p>
+
+      <p>
+        Under a strict Olympiad grading rubric across 10 fresh RL states (50 branches, 7.17% FP, 0.54% FN), weak
+        strict-judge selection still picks the wrong action in 50.0% (5 of 10) of states with 0.60 points average
+        loss. A fixed 4-stratum auditor stalls at 0.60 points through 30% budget because it over-samples low-variance
+        joint failures. Our variance-adaptive 4-stratum auditor lowers loss at every budget from 10% onward, beats
+        the nested 3-stratum auditor at 10% (0.55 versus 0.60 points) and 20% (0.44 versus 0.53 points), and cuts
+        loss by 35.0% at 30% budget (0.60 to 0.39 points) with 100.0% anytime-valid non-nested coverage. On a
+        controlled 3-regime stress test over the 20 real MATH strong ground-truth states spanning the real lenient
+        judge (15.30% FP, 0.25% FN), a strict high-FN judge (0.92% FP, 9.01% FN), and a symmetric judge (5.16% FP,
+        7.37% FN), variance-adaptive 4-stratum auditing cuts 30%-budget loss by 29.2%, 53.8%, and 43.9% respectively
+        while maintaining 100.0% anytime-valid pairwise coverage in every regime.
+      </p>
+
+      <figure id="fig-strict-math">
+        <img src="./images/fig8_strict_math.png"
+          alt="Variance-adaptive 4-stratum auditing on non-nested competition math. Panel A shows 10 fresh RL states graded by a strict Olympiad LLM judge where adaptive 4-stratum auditing beats fixed 4-stratum and nested 3-stratum at 10% and 20% budgets and cuts loss by 35.0% at 30% budget with 100% coverage. Panel B compares 30%-budget loss across lenient, strict high-FN, and symmetric non-nested judge regimes"
+          width="760" loading="lazy" decoding="async">
+        <figcaption>
+          Fig. 8. Variance-adaptive 4-stratum auditing on non-nested competition math. Panel A reports 10 fresh RL
+          states graded by a strict Olympiad LLM judge (20 replications per state), where adaptive 4-stratum
+          auditing beats fixed 4-stratum and nested 3-stratum auditing at 10% and 20% budgets and cuts loss by 35.0%
+          at 30% budget with 100% valid coverage. Panel B compares 30%-budget loss across three non-nested judge
+          regimes (20 real math ground-truth states, 30 replications per state).
+        </figcaption>
+      </figure>
+    </section>
+
+    <hr>
+
+    <section class="section" id="results" aria-labelledby="h-results">
+      <h2 id="h-results">Results at a Glance</h2>
+
+      <ul>
+        <li>
+          Across 20 MBPP states (84 branches), weak-verifier inflation is mostly shared across actions (0.31-point
+          weak loss), unpaired partial auditing worsens loss to 0.60 points, and paired-difference auditing stays
+          safe at 0.26 points. Across 50 competition-coding RL states (254 branches), within-state inflation spread
+          reaches 6.33 points and weak-only selection picks the wrong RL action in 58.0% of states (1.53 points
+          loss, up to 9.69 points on trap states).
+        </li>
+        <li>
+          At a 30% strong-check budget (265.0 mean calls per state), Loop 1 paired-difference auditing cuts
+          selection loss by 68.7% (1.53 to 0.48 points) with 100.0% empirical pairwise coverage, outperforming every
+          baseline across all budgets from 5% to 50%.
+        </li>
+        <li>
+          Under 50-state leave-one-state-out cross-validation, a 26-feature standardized Ridge advisor trained on
+          30%-audited labels reaches 1.77 points held-out loss (95% CI 1.22 to 2.37), matching 100%-strong oracle
+          labels and beating <code>Nemotron-3-Ultra-550B</code> across zero-shot (2.23), 49-shot raw weak (2.37),
+          and 49-shot audited (2.56) prompting. Offline Loop 2 verifier repair lowers loss by &minus;0.42 to
+          &minus;0.79 points and saves 29.5 to 97.4 strong calls per state.
+        </li>
+        <li>
+          In live 3-seed 4-step end-to-end RL on 320 untouched sealed tasks, full 5x SwitchPoint-V sweeps all three
+          seeds at 40.42% &plusmn; 2.30% strong accuracy (+7.92 over base, +5.10 over 1x fixed RL, +4.48 over 5x
+          weak-only SwitchPoint). 2x Hybrid Top-2 selects the true in-top-2 winner on 12 of 12 steps, recovers Seed
+          2 open-loop drift by +4.69 points, cuts 3-seed SD 3.1 times, and beats 5x weak-only selection (36.04%
+          versus 35.94%) using 60% less compute and 10.1 points lower inflation.
+        </li>
+        <li>
+          Paired auditing transfers to LiveCodeBench v5 (28.07% strong accuracy, 5.26 points less inflation than
+          weak-only on Seed 1), OpenEvolve-style inference evolution (0 of 5 false promotions at 22.8% of oracle
+          calls), and lenient and strict LLM-judge competition MATH (44.6% and 35.0% loss reductions at 30% budget
+          with 100.0% coverage). An exploratory single-seed 8-step check (160 minutes) kept SwitchPoint-V ahead at
+          35.31% (versus 33.44% fixed RL and 32.81% weak-only), while showing all harnesses peaked at Step 4 and
+          declined by Step 8 under prolonged weak-reward GRPO. Audit-triggered early stopping across multi-seed
+          longer horizons, scaling beyond 4B parameters, and multi-turn repository-level software engineering remain
+          open work.
+        </li>
+      </ul>
+    </section>
+
+    <hr>
+
+    <section class="section" id="contact" aria-labelledby="h-contact">
+      <h2 id="h-contact">Contact</h2>
+
+      <p>
+        If you work on <strong>verifier-aware post-training</strong>, <strong>RLVR reward hacking</strong>,
+        <strong>budgeted evaluation</strong>, or <strong>autonomous training harnesses</strong> and see something
+        here that contradicts your own numbers, I would genuinely like to hear about it. And if you have the compute
+        resources, an open position, or a project you want to collaborate on, I am open to both work and
+        collaboration. Please reach out at
+        <a href="mailto:taneemishere@gmail.com">taneemishere@gmail.com</a>.
+      </p>
+    </section>
+
+    <hr>
+
+    <section class="section" id="bibtex" aria-labelledby="h-bibtex">
+      <h2 id="h-bibtex">BibTeX</h2>
+
+      <div class="bibtex-block" id="bibtex-entry" role="region" aria-label="BibTeX citation">@article{switchpoint-v,
+        title = {"SwitchPoint-V: Verifier-Aware Strategy Selection for Post-Training Harnesses"},
+        author = {Taneem Ullah Jan and Minh B. Le and Nhi T. Pham and Son T. Nguyen},
+        year = {2026},
+        url = {https://taneemishere.github.io/switchpoint-v/}
+        }</div>
+
+    </section>
+
+    <footer class="page-footer" id="page-footer">
+      <p> <a href="https://info.flagcounter.com/48VZ"><img
+            src="https://s01.flagcounter.com/mini/48VZ/bg_FFFFFF/txt_000000/border_CCCCCC/flags_0/" alt=""
+            border="0"></a>
+      </p>
+    </footer>
+
+  </div>
+</body>
+
+</html>
